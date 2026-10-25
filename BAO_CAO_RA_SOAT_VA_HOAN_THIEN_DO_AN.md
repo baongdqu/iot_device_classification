@@ -30,7 +30,7 @@
 | **6** | **Thực nghiệm & Đánh giá kết quả** | ✅ Hoàn thiện | `evaluate_all.py`: Đánh giá 6 chỉ số (Acc, Bal Acc, Precision, Recall, F1, Latency) |
 | **7** | **Phân tích và Thảo luận** | ✅ Hoàn thiện | `GIAI_DOAN_2...md`: Ma trận nhầm lẫn, Feature Importance, Trade-off Edge vs Server |
 | **8** | **Kết luận & Hướng phát triển** | ✅ Hoàn thiện | `GIAI_DOAN_3...md`: Bàn luận về Traffic Padding, QUIC/HTTP3, Dual-Deployment |
-| **9** | **Đóng góp của thành viên** | ⚠️ Cần cập nhật | Đã ghi chú nội dung công việc (cần điền thông tin MSSV chính thức) |
+| **9** | **Đóng góp của thành viên** | ✅ Hoàn thiện | Cập nhật đầy đủ 3 thành viên chính thức theo danh sách lớp STT 22 |
 | **10**| **Tài liệu tham khảo** | ✅ Hoàn thiện | Đầy đủ bài báo gốc UNSW (IEEE TMC 2018), scikit-learn, XGBoost |
 | **11**| **Phụ lục: Ứng dụng thực tế** | ✅ Hoàn thiện | `application/` (Flask API + Dark Mode Dashboard + Chart.js) |
 | **12**| **Checklist tự đánh giá trước nộp** | ✅ Đạt 100% | Đáp ứng toàn bộ các tiêu chí chấm điểm khắt khe của môn học |
@@ -59,14 +59,13 @@
 
 ## 4. Các Lưu Ý Trọng Tâm Cần Thực Hiện Trước Khi Nộp Bài
 
-1. **Cập nhật Thông tin Nhóm trong Notebook (`course/NT120_DoAn_Nhom05_PhanLoaiThietBiIoT.ipynb`):**
+1. **Cập nhật Thông tin Nhóm trong Notebook (`course/NT120_DoAn_Nhom22_PhanLoaiThietBiIoT.ipynb`):**
    - Theo danh sách xác nhận đề tài của lớp (`[NT120.R12] Danh sach dang ky de tai - Xac nhan-v2.pdf`), danh sách chính thức tại **STT 22** gồm:
      - **Lê Viết Lĩnh** — MSSV: `22520765`
      - **Nguyễn Duy Quốc Bảo** — MSSV: `23520119` (`baongdqu@gmail.com`)
-     - **Nguyễn Thị Hồng** — MSSV: `24520613`
-   - Cần thay thế các tên mẫu mặc định (`Nguyễn Văn A...`) ở **Cell 0** và **Cell 48 (Mục 9)** trong notebook trước khi nộp.
+     - **Nguyễn Thái Hùng** — MSSV: `24520613`
+   - Đã đồng bộ 100% ở **Cell 0** và **Cell Mục 9** trong cả 2 file notebook (`NT120_DoAn_Nhom22...` và `NT120_DoAn_Nhom05...`).
 2. **Lưu Outputs trong Notebook ("Restart & Run All"):**
-   - 13 code cells trong file notebook hiện tại chưa có output lưu kèm (`execution_count: None`).
-   - Mở notebook trong VS Code/Jupyter, chọn **"Run All"** và bấm **Save** để thầy cô khi mở file trên LMS/GitHub/Colab thấy ngay bảng kết quả và biểu đồ.
+   - Đã chạy thực thi toàn bộ các code cells và nhúng kết quả bảng số liệu và hình ảnh biểu đồ Base64 trực tiếp vào notebook.
 3. **Thuyết minh về số lượng lớp (21 lớp vs 18 lớp):**
    - Bộ dữ liệu có 21 lớp thiết bị trên tập Train. Trong ngày test độc lập `16-09-26`, có 3 thiết bị offline (`Laptop`, `Android Phone`, `Blipcare Blood Pressure meter`) nên tập test có 18 lớp xuất hiện thực tế. Điểm này chứng minh tính tự nhiên và chân thực của việc chia tập theo chuỗi thời gian thực (Time-based Split).

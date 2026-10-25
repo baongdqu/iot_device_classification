@@ -45,7 +45,8 @@ Dự án tập trung vào bài toán **nhận diện và phân loại thiết b�
 │   ├── static/                          # CSS giao diện & JS xử lý biểu đồ Chart.js
 │   └── templates/                       # Giao diện HTML Dashboard
 ├── course/                              # Tài liệu môn học & Notebook phân tích
-│   └── NT120_DoAn_Nhom05_PhanLoaiThietBiIoT.ipynb
+│   ├── NT120_DoAn_Nhom22_PhanLoaiThietBiIoT.ipynb  # Notebook chính thức nộp bài (Nhóm STT 22)
+│   └── NT120_DoAn_Nhom05_PhanLoaiThietBiIoT.ipynb  # Bản đồng bộ phụ
 ├── dataset/                             # Danh sách thiết bị và 20 file nén (.zip) dữ liệu gốc
 │   ├── List_Of_Devices.txt              # Ánh xạ MAC Address sang tên thiết bị
 │   └── *.csv.zip                        # 20 file zip dữ liệu lưu lượng từng ngày
