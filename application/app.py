@@ -48,10 +48,10 @@ else:
 # Tải sẵn các mô hình
 models = {
     "edge_top8": {
-        "name": "Decision Tree Top 8 (Edge Router - 319 KB)",
+        "name": "Decision Tree Top 8 (Edge candidate - 233.6 KB, Test 97.54%)",
         "type": "edge",
         "model": joblib.load(os.path.join(MODELS_DIR, "edge_decision_tree_top8.joblib")),
-        "latency_us": 0.36,
+        "latency_us": None,
         "features": edge_scaled_cols
     },
     "decision_tree": {
