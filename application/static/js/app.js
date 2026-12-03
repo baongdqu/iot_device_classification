@@ -183,7 +183,7 @@ function updateDashboard(data) {
     
     const modeEl = document.getElementById("latency-mode");
     if (data.model_type === "edge") {
-        modeEl.textContent = "⚡ Chế độ Edge Router (Siêu tốc)";
+        modeEl.textContent = "⚡ Edge candidate · thời gian đo trên máy mô phỏng";
         latencyEl.style.color = "#10b981";
     } else {
         modeEl.textContent = "🌲 Chế độ Server Ensemble (Chính xác cao)";

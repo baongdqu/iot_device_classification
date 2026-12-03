@@ -12,7 +12,7 @@
 - **Tính khả thi thực tế:** Nhận diện thiết bị dựa trên đặc trưng gói tin theo hướng **Payload-agnostic**, bảo toàn quyền riêng tư người dùng và hoạt động tốt ngay cả khi dữ liệu bị mã hóa (TLS/HTTPS).
 - **Phương pháp luận vững chắc:** Triển khai **Time-based Split** (Train: 23-25/09 với 160,582 mẫu; Test: 26/09 với 52,509 mẫu) triệt tiêu hoàn toàn rủi ro rò rỉ dữ liệu (Zero Data Leakage).
 - **Chiến lược triển khai kép (Dual-Deployment Strategy):**
-  - **Ultra-Edge Router (OpenWrt / Raspberry Pi):** Mô hình Decision Tree rút gọn Top 8 đặc trưng siêu nhẹ (**319 KB**, độ trễ **0.36 µs/mẫu**, Accuracy **97.50%**).
+  - **Decision Tree Top 8 sau tuning:** artifact hiện tại **233.6 KB**, kết quả test ngày 16-09-26 là **97.54% Accuracy / 76.84% Macro F1**; độ trễ trên router đích chưa được đo.
   - **Server Centralized:** Mô hình Ensemble (Random Forest & XGBoost) đạt độ chính xác cao nhất (**97.87% Accuracy**, **79.74% Macro F1**).
 - **Ứng dụng thực tế hoàn chỉnh:** Web Dashboard **IoT Sentinel Guard** (Flask + Chart.js) hỗ trợ kiểm kê thiết bị tự động và cảnh báo thiết bị lạ (*Rogue Device Detection*).
 
@@ -38,24 +38,25 @@
 
 ---
 
-## 3. Các Điểm Chưa Hoàn Thiện Đã Được Sửa Lại Trong Lần Rà Soát Này
+## 3. Cập nhật sau lần tuning mới nhất
 
-### 1. Đồng bộ Bảng Benchmark và Đường dẫn trong `README.md`
-- **Trước chỉnh sửa:** Bảng trong README sử dụng số liệu cũ của đợt chạy thử nghiệm trước (RF ghi 97.86% Acc, 79.51% F1; Logistic Regression ghi 87.97% Acc; cây thư mục ghi thiếu thư mục con `reports/figures/`).
-- **Sau chỉnh sửa:** Đã cập nhật 100% chính xác theo file dữ liệu gốc `reports/benchmark_results.csv`:
-  - **Random Forest:** Accuracy **97.87%**, Macro F1 **79.55%**, Weighted F1 **97.89%**, Train time **4.06s**, Dung lượng **62.0 MB**.
-  - **XGBoost:** Accuracy **97.80%**, Macro F1 **79.74%**, Weighted F1 **97.83%**, Train time **29.38s**, Dung lượng **4.5 MB**.
-  - **Decision Tree:** Accuracy **97.53%**, Macro F1 **76.11%**, Weighted F1 **97.65%**, Train time **0.84s**, Dung lượng **294 KB**.
-  - **Cây thư mục:** Bổ sung đúng vị trí `reports/figures/` chứa 4 ảnh đồ thị trực quan hóa chất lượng cao.
+### 1. Đồng bộ kết quả Feature Pruning và Hyperparameter Tuning
+- Validation ngày `16-09-25.csv`: Top 8 đạt **97.88% Accuracy / 80.33% Macro F1** trên Decision Tree; RF với cùng Top 8 đạt **98.07% / 83.23%**.
+- Test độc lập ngày `16-09-26.csv`: Decision Tree Top 8 đạt **97.54% Accuracy / 76.84% Macro F1**; Decision Tree Full 15 đạt **97.55% / 76.93%**; Random Forest Full 15 đã tuning đạt **97.80% / 78.87%**.
+- Top 8 mới: `size_min`, `size_max`, `size_mean`, `has_http_https`, `size_std`, `udp_ratio`, `tcp_ratio`, `byte_count`. Artifact hiện tại là **233.6 KB**.
+- Các nguồn kết quả mới: `reports/feature_pruning_validation_results.csv`, `reports/feature_importance_fit_23_24.csv`, `reports/hyperparameter_tuning_validation_results.csv`, `reports/hyperparameter_tuning_final_test_results.csv`.
 
-### 2. Tích hợp Mô hình Edge Top 8 (`edge_decision_tree_top8`) vào Web Dashboard
-- **Trước chỉnh sửa:** File `application/app.py` và giao diện `index.html` chỉ có 3 mô hình (XGBoost, Random Forest, Decision Tree 15 đặc trưng). Mô hình siêu nhẹ rút gọn Top 8 đặc trưng (`models/edge_decision_tree_top8.joblib`, 319 KB) chưa được tích hợp vào API.
-- **Sau chỉnh sửa:**
-  - `application/app.py`: Đã nạp metadata `models/edge_model_metadata.json`, thêm model `edge_top8`, và lập trình cơ chế **cắt lát đặc trưng động (dynamic feature slicing)**: khi chọn model Top 8 thì API chỉ lấy đúng 8 đặc trưng rút gọn (`size_max`, `size_mean`, `size_std`, `size_min`, `byte_count`, `byte_rate`, `has_http_https`, `pkt_rate`).
-  - `application/templates/index.html`: Thêm lựa chọn `🚀 Decision Tree Top 8 — Edge Router Pruned (0.36 µs, 319 KB, 97.50% Acc)`.
-  - **Kiểm thử tự động:** Endpoint `/api/simulate` với model `edge_top8` đã chạy thành công 100%, trả về kết quả phân loại chuẩn xác với HTTP 200.
+### 2. Cập nhật giao diện và giới hạn của phép đo
+- `application/app.py`: tên model Edge cập nhật theo artifact 233.6 KB và kết quả test 97.54%; bỏ latency cố định 0.36 µs cho Top 8.
+- `application/templates/index.html` và `application/static/js/app.js`: nhãn hiển thị dung lượng và điểm test mới; latency hiển thị là số đo trong phiên mô phỏng trên máy chạy ứng dụng. Dashboard đang mô phỏng trên dữ liệu test, chưa thu nhận lưu lượng live từ router.
+- Số 0.36 µs trong benchmark cũ thuộc Decision Tree Full 15 trên môi trường đo cũ, không phải phép đo của Top 8 mới hay của router đích.
 
----
+### 3. Notebook nhóm
+- Hai notebook nộp bài được đồng bộ phần tóm tắt, kết quả tuning/pruning, trade-off Edge/Server, đóng góp và dàn ý thuyết trình.
+- Cell kết quả pruning cũ được chuyển sang đọc các CSV kết quả hiện tại; output cũ được xóa để tránh trình bày nhầm số liệu.
+
+### 4. Trạng thái kiểm tra dashboard
+- Báo cáo kiểm thử endpoint HTTP 200 ghi trong lần rà soát trước là kết quả lịch sử. Sau khi thay artifact Top 8 mới, cần mở dashboard và chạy một lượt mô phỏng để xác nhận tích hợp hiện tại; lượt kiểm tra đó chưa được thực hiện trong lần cập nhật tài liệu này.
 
 ## 4. Các Lưu Ý Trọng Tâm Cần Thực Hiện Trước Khi Nộp Bài
 

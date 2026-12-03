@@ -63,8 +63,8 @@
                 <div class="metric-icon" style="background: rgba(245, 158, 11, 0.15); color: #f59e0b;">⚡</div>
                 <div class="metric-info">
                     <span class="metric-label">Độ trễ suy diễn (Inference)</span>
-                    <h2 id="latency-val" class="metric-value" style="color: #10b981;">0.36 µs</h2>
-                    <span id="latency-mode" class="metric-hint">Chế độ Edge Router</span>
+                    <h2 id="latency-val" class="metric-value" style="color: #10b981;">--</h2>
+                    <span id="latency-mode" class="metric-hint">Thời gian đo trong phiên mô phỏng</span>
                 </div>
             </div>
         </section>
@@ -74,7 +74,7 @@
             <div class="control-group">
                 <label for="model-select"><strong>Mô hình Triển khai:</strong></label>
                 <select id="model-select" class="custom-select">
-                    <option value="edge_top8" selected>🚀 Decision Tree Top 8 — Edge Router Pruned (0.36 µs, 319 KB, 97.50% Acc)</option>
+                    <option value="edge_top8" selected>🚀 Decision Tree Top 8 — Edge candidate (233.6 KB, Test 97.54% Acc, 76.84% Macro F1)</option>
                     <option value="decision_tree">⚡ Decision Tree Full 15 — Standard Edge (0.36 µs, 294 KB, 97.53% Acc)</option>
                     <option value="random_forest">🌲 Random Forest — Server Ensemble (9.63 µs, 97.87% Acc)</option>
                     <option value="xgboost">🏆 XGBoost — Best Accuracy (24.83 µs, 79.74% F1)</option>

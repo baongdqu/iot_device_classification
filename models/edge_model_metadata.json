@@ -1,26 +1,38 @@
 {
     "num_features": 8,
     "selected_features": [
+        "size_min",
         "size_max",
         "size_mean",
-        "size_std",
-        "size_min",
-        "byte_count",
-        "byte_rate",
         "has_http_https",
-        "pkt_rate"
+        "size_std",
+        "udp_ratio",
+        "tcp_ratio",
+        "byte_count"
     ],
     "scaled_columns": [
+        "size_min_scaled",
         "size_max_scaled",
         "size_mean_scaled",
-        "size_std_scaled",
-        "size_min_scaled",
-        "byte_count_scaled",
-        "byte_rate_scaled",
         "has_http_https_scaled",
-        "pkt_rate_scaled"
+        "size_std_scaled",
+        "udp_ratio_scaled",
+        "tcp_ratio_scaled",
+        "byte_count_scaled"
     ],
-    "test_accuracy": 97.5,
-    "test_macro_f1": 75.53,
-    "file_size_kb": 319.2822265625
+    "validation_day": "16-09-25.csv",
+    "validation_accuracy": 97.88,
+    "validation_macro_f1": 80.33,
+    "test_day": "16-09-26.csv",
+    "test_accuracy": 97.54,
+    "test_macro_f1": 76.84,
+    "file_size_kb": 233.6416015625,
+    "best_params": {
+        "min_samples_split": 20,
+        "min_samples_leaf": 1,
+        "max_features": null,
+        "max_depth": null,
+        "criterion": "entropy",
+        "class_weight": null
+    }
 }

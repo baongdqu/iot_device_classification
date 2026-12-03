@@ -165,6 +165,8 @@ def process_files(file_list, devices, split_name):
         df = pd.read_csv(path)
         total_packets += len(df)
         feat_df = extract_window_features(df, devices)
+        if not feat_df.empty:
+            feat_df["source_file"] = f
         extracted_dfs.append(feat_df)
         t1 = time.time()
         print(f"    - {f}: {len(df):,} gói tin -> {len(feat_df):,} mẫu cửa sổ ({t1 - t0:.2f}s)")
@@ -232,6 +234,8 @@ def main():
     train_out_df["category"] = train_df["category"].values
     train_out_df["category_label"] = train_cat_labels
     train_out_df["is_iot"] = train_df["is_iot"].values
+    train_out_df["source_file"] = train_df["source_file"].values
+
 
     test_out_df = pd.DataFrame(test_scaled, columns=scaled_feature_cols)
     test_out_df["device"] = test_df["device"].values
@@ -239,6 +243,7 @@ def main():
     test_out_df["category"] = test_df["category"].values
     test_out_df["category_label"] = test_cat_labels
     test_out_df["is_iot"] = test_df["is_iot"].values
+    test_out_df["source_file"] = test_df["source_file"].values
 
     # Lưu thêm giá trị thô để đối chiếu
     for col in feature_cols:

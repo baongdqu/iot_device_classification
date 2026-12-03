@@ -1,6 +1,6 @@
 {
     "split_strategy": "time-based",
-    "created_at": "2026-10-04 21:13:09",
+    "created_at": "2026-12-03 20:12:44",
     "window_seconds": 10,
     "train_files": [
         "16-09-23.csv",

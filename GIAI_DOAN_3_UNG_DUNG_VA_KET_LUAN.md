@@ -11,27 +11,34 @@
 Để đưa mô hình Machine Learning xuống chạy trực tiếp trên các Router gia đình hoặc thiết bị Gateway (Raspberry Pi, OpenWrt Router) với phần cứng hạn chế (CPU đơn nhân 500MHz, RAM 128MB), ta cần trả lời câu hỏi:
 > *Có thể cắt giảm bao nhiêu đặc trưng mà vẫn duy trì được độ chính xác >95%?*
 
-### 1.2 Kết quả thực nghiệm rút gọn đặc trưng (Feature Pruning Benchmark)
-Trích xuất từ file [reports/feature_pruning_results.csv](file:///c:/Users/s3cr3t/My%20Drive%20%28baongdqu@gmail.com%29/zzz%20k%E1%BB%B9%20n%C4%83ng%20tech%20-%20ai%20%28separator%29/%28%20project%20%29%20machine%20learning%20classify%20iot/reports/feature_pruning_results.csv):
+### 1.2 Kết quả tuning và rút gọn đặc trưng
+Kết quả validation ngày `16-09-25.csv` được lưu tại [reports/feature_pruning_validation_results.csv](reports/feature_pruning_validation_results.csv). Mô hình fit trên ngày 23–24; ngày 25 dùng để so sánh bộ đặc trưng và cấu hình.
 
-| Bộ đặc trưng | Số lượng | Random Forest Acc | Random Forest F1 | Decision Tree Acc | Decision Tree F1 | Thời gian Train (DT) |
+| Bộ đặc trưng | Số lượng | RF Acc | RF Macro F1 | DT Acc | DT Macro F1 | Thời gian fit DT |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Full 15 Features** | 15 | **97.86%** | **79.51%** | **97.53%** | **76.11%** | 1.23s |
-| **Top 8 Features** ⭐ | **8** | **97.66%** | **76.62%** | **97.50%** | **75.53%** | **0.49s** |
-| **Top 5 Minimal Features** | 5 | 97.59% | 78.44% | 97.24% | 74.51% | 0.41s |
+| Full 15 | 15 | 97.74% | 82.20% | 97.60% | 71.15% | 0.389s |
+| **Top 8** ⭐ | **8** | **98.07%** | **83.23%** | **97.88%** | **80.33%** | **0.156s** |
+| Top 5 | 5 | 96.83% | 81.31% | 96.63% | 79.24% | 0.169s |
 
-#### Phát hiện quan trọng:
-1. Khi giảm từ **15 đặc trưng xuống Top 8 đặc trưng** (`size_max`, `size_mean`, `size_std`, `size_min`, `byte_count`, `byte_rate`, `has_http_https`, `pkt_rate`):
-   - **Decision Tree** hầu như **không bị suy giảm độ chính xác** (Accuracy chỉ giảm **0.03%** từ 97.53% $\rightarrow$ 97.50%, Macro F1 chỉ giảm 0.58%).
-   - Thời gian huấn luyện giảm hơn **60%** (chỉ còn **0.49 giây** trên 160,000 mẫu).
-2. **Xuất bản mô hình siêu nhẹ cho Router:**
-   - Đã lưu mô hình `models/edge_decision_tree_top8.joblib` với dung lượng chỉ **319 KB**, sẵn sàng nạp trực tiếp vào bộ nhớ RAM của bất kỳ Router nào.
+Top 8 hiện tại gồm: `size_min`, `size_max`, `size_mean`, `has_http_https`, `size_std`, `udp_ratio`, `tcp_ratio`, `byte_count`.
+
+#### Đánh giá cuối trên tập test độc lập
+Ngày `16-09-26.csv` được giữ riêng cho đánh giá cuối. Nguồn: [reports/hyperparameter_tuning_final_test_results.csv](reports/hyperparameter_tuning_final_test_results.csv).
+
+| Mô hình đã tuning | Accuracy | Macro F1 |
+| :--- | :---: | :---: |
+| Random Forest Full 15 | 97.80% | 78.87% |
+| Decision Tree Full 15 | 97.55% | 76.93% |
+| **Decision Tree Top 8 Edge** | **97.54%** | **76.84%** |
+
+Artifact Edge Top 8 hiện tại có dung lượng **233.6 KB**. Kết quả 97.88% / 80.33% là trên validation; số cuối trên test là 97.54% / 76.84%. Chưa đo độ trễ của artifact mới trên router đích.
+
 
 ---
 
 ## 2. Ứng dụng Thực tế: IoT Sentinel Guard Dashboard
 
-Mã nguồn hoàn chỉnh nằm trong thư mục [application/](file:///c:/Users/s3cr3t/My%20Drive%20%28baongdqu@gmail.com%29/zzz%20k%E1%BB%B9%20n%C4%83ng%20tech%20-%20ai%20%28separator%29/%28%20project%20%29%20machine%20learning%20classify%20iot/application/):
+Mã nguồn nằm trong thư mục `application/`; dashboard hiện mô phỏng dự đoán trên các mẫu của tập test, chưa đọc lưu lượng trực tiếp từ router:
 - `app.py`: Máy chủ Flask API phân loại thời gian thực.
 - `templates/index.html`: Giao diện Dashboard giao diện tối (Dark mode) chuẩn công nghiệp.
 - `static/css/style.css`: Thiết kế hiệu ứng kính mờ (Glassmorphism), màu sắc tương phản cao.
@@ -39,7 +46,7 @@ Mã nguồn hoàn chỉnh nằm trong thư mục [application/](file:///c:/Users
 
 ### Các tính năng chính của Ứng dụng:
 1. **Lựa chọn Chế độ Triển khai Kép (Dual-Deployment Switch):**
-   - ⚡ **Chế độ Edge Router (Decision Tree):** Độ trễ siêu tốc 0.36 µs, tiêu thụ RAM tối thiểu.
+   - ⚡ **Chế độ Edge Top 8:** dùng artifact 233.6 KB; dashboard đo thời gian dự đoán trên máy đang chạy mô phỏng, chưa đại diện cho độ trễ trên router.
    - 🌲 **Chế độ Server Ensemble (Random Forest / XGBoost):** Độ chính xác tối đa, xác suất tin cậy mượt mà.
 2. **Tự động Lập danh mục Thiết bị (Automatic Device Inventory):**
    - Tự động nhận diện thiết bị đang kết nối qua các cửa sổ 10 giây.

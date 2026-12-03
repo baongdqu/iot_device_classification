@@ -1,0 +1,4 @@
+Feature Set,Num Features,Features,RF Validation Accuracy (%),RF Validation Macro F1 (%),DT Validation Accuracy (%),DT Validation Macro F1 (%),RF Fit Time (s),DT Fit Time (s)
+Full 15 Features,15,"[""pkt_count"", ""byte_count"", ""size_min"", ""size_max"", ""size_mean"", ""size_std"", ""out_ratio"", ""tcp_ratio"", ""udp_ratio"", ""has_dns"", ""has_http_https"", ""has_ntp"", ""pkt_rate"", ""byte_rate"", ""iat_approx""]",97.74,82.2,97.6,71.15,5.521,0.389
+Top 8 Features,8,"[""size_min"", ""size_max"", ""size_mean"", ""has_http_https"", ""size_std"", ""udp_ratio"", ""tcp_ratio"", ""byte_count""]",98.07,83.23,97.88,80.33,3.217,0.156
+Top 5 Minimal Features,5,"[""size_min"", ""size_max"", ""size_mean"", ""has_http_https"", ""size_std""]",96.83,81.31,96.63,79.24,2.067,0.169
