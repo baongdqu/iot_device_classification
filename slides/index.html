@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NT120 — Phân loại Thiết bị IoT trong mạng Smart Home (Nhóm 22)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --desk: #241911;
+    --paper-1: #f5ebd1;
+    --paper-2: #ecdbb2;
+    --paper-3: #e0c994;
+    --paper-edge: #c7a970;
+    --ink: #2b1d14;
+    --ink-soft: #563e2c;
+    --ink-muted: #755840;
+    --crimson: #8b261d;
+    --forest: #2f523a;
+    --brass: #9c7424;
+    --rule: #a4824b;
+    --rule-soft: rgba(122, 89, 44, 0.35);
+    --shadow-book: 0 28px 65px rgba(0, 0, 0, 0.62), 0 8px 20px rgba(0, 0, 0, 0.45);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    height: 100%;
+    overflow: hidden;
+    background:
+      radial-gradient(ellipse at 50% 35%, #3d2c1e 0%, #241911 65%, #160e08 100%);
+    font-family: 'Crimson Pro', Georgia, 'Times New Roman', serif;
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .stage {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 22px 28px 54px;
+  }
+
+  /* Vintage Book Page Sheet */
+  .slide {
+    position: absolute;
+    width: min(1180px, 94vw);
+    height: min(690px, 84vh);
+    background:
+      radial-gradient(circle at 12% 14%, rgba(255, 250, 232, 0.65) 0%, transparent 42%),
+      radial-gradient(circle at 88% 82%, rgba(168, 128, 66, 0.24) 0%, transparent 48%),
+      radial-gradient(ellipse at 50% 50%, var(--paper-1) 45%, var(--paper-2) 82%, var(--paper-3) 100%);
+    border-radius: 5px 11px 11px 5px;
+    box-shadow:
+      var(--shadow-book),
+      inset 0 0 70px rgba(120, 82, 34, 0.22),
+      inset 14px 0 28px rgba(84, 52, 20, 0.24),
+      inset -2px 0 6px rgba(96, 62, 24, 0.3);
+    padding: 36px 52px 34px 58px;
+    display: flex;
+    flex-direction: column;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateX(28px) scale(0.988);
+    transition: opacity 0.36s ease, transform 0.36s ease;
+    overflow: hidden;
+  }
+
+  /* Subtle paper fiber grain overlay */
+  .slide::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.26;
+    background-image:
+      repeating-linear-gradient(0deg, rgba(110, 78, 38, 0.04) 0px, rgba(110, 78, 38, 0.04) 1px, transparent 1px, transparent 3px),
+      repeating-linear-gradient(90deg, rgba(125, 90, 44, 0.03) 0px, rgba(125, 90, 44, 0.03) 1px, transparent 1px, transparent 4px);
+    z-index: 0;
+  }
+
+  /* Antique double-line book border */
+  .slide::after {
+    content: "";
+    position: absolute;
+    inset: 14px 18px 14px 26px;
+    border: 1.5px solid var(--rule);
+    box-shadow: inset 0 0 0 3px transparent, inset 0 0 0 4px rgba(138, 102, 52, 0.42);
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .slide.active {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateX(0) scale(1);
+    z-index: 10;
+  }
+
+  .slide.prev {
+    transform: translateX(-28px) scale(0.988);
+  }
+
+  .slide > * { position: relative; z-index: 2; }
+
+  /* Subtle coffee/age stain accent */
+  .stain {
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 0;
+    background: radial-gradient(circle, rgba(154, 109, 48, 0.08) 0%, rgba(145, 98, 42, 0.14) 68%, transparent 74%);
+  }
+
+  /* Crimson bookmark ribbon */
+  .ribbon {
+    position: absolute;
+    top: 0;
+    right: 44px;
+    width: 34px;
+    height: 46px;
+    background: linear-gradient(180deg, #9b2d22 0%, #7a1f16 100%);
+    color: #f6ead0;
+    font-family: 'Playfair Display', serif;
+    font-size: 13px;
+    font-weight: 700;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding-top: 8px;
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%);
+    box-shadow: 0 3px 6px rgba(0, 0, 0, 0.25);
+    z-index: 4;
+  }
+
+  /* Running header */
+  .running-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    border-bottom: 1px solid var(--rule-soft);
+    padding-bottom: 7px;
+    margin-bottom: 16px;
+    padding-right: 42px;
+  }
+
+  /* Slide titles */
+  h1, h2, h3 {
+    font-family: 'Playfair Display', Georgia, serif;
+    color: var(--ink);
+  }
+
+  .slide-title {
+    font-size: clamp(26px, 3vw, 35px);
+    font-weight: 700;
+    line-height: 1.15;
+    margin-bottom: 6px;
+    letter-spacing: -0.01em;
+  }
+
+  .slide-kicker {
+    font-size: 13px;
+    font-style: italic;
+    color: var(--crimson);
+    margin-bottom: 14px;
+  }
+
+  .ornament {
+    text-align: center;
+    color: var(--brass);
+    font-size: 17px;
+    letter-spacing: 0.4em;
+    margin: 6px 0;
+    user-select: none;
+  }
+
+  .content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 13px;
+    min-height: 0;
+  }
+
+  /* Layout helpers */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; align-items: stretch; }
+  .grid-2-wide { display: grid; grid-template-columns: 1.25fr 0.75fr; gap: 22px; align-items: stretch; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 13px; }
+
+  .card {
+    background: rgba(255, 249, 234, 0.56);
+    border: 1px solid var(--rule);
+    border-radius: 3px;
+    padding: 14px 17px;
+    box-shadow: inset 0 0 18px rgba(138, 102, 52, 0.08);
+  }
+
+  .card h3 {
+    font-size: 17px;
+    color: var(--crimson);
+    margin-bottom: 7px;
+    padding-bottom: 4px;
+    border-bottom: 1px dashed var(--rule-soft);
+  }
+
+  .card p, .card li {
+    font-size: 16.5px;
+    line-height: 1.44;
+    color: var(--ink);
+  }
+
+  ul.clean { list-style: none; padding-left: 0; }
+  ul.clean li { position: relative; padding-left: 18px; margin-bottom: 6px; }
+  ul.clean li::before {
+    content: "❧";
+    position: absolute;
+    left: 0;
+    top: 1px;
+    color: var(--brass);
+    font-size: 13px;
+  }
+
+  .stat-box {
+    background: rgba(255, 248, 230, 0.65);
+    border: 1px solid var(--rule);
+    border-top: 3px solid var(--crimson);
+    padding: 12px 14px;
+    text-align: center;
+    border-radius: 2px;
+  }
+  .stat-box.green { border-top-color: var(--forest); }
+  .stat-box.brass { border-top-color: var(--brass); }
+
+  .stat-val {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px;
+    font-weight: 800;
+    color: var(--ink);
+    line-height: 1.1;
+  }
+  .stat-lbl {
+    font-size: 13.5px;
+    color: var(--ink-soft);
+    margin-top: 4px;
+  }
+
+  /* Antique Tables */
+  table.folio {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 15px;
+    background: rgba(255, 250, 236, 0.45);
+  }
+  table.folio th {
+    font-family: 'Playfair Display', serif;
+    font-size: 13.5px;
+    font-weight: 700;
+    text-align: left;
+    padding: 7px 10px;
+    border-top: 2px solid var(--ink);
+    border-bottom: 1.5px solid var(--ink);
+    color: var(--ink);
+    background: rgba(164, 130, 75, 0.16);
+  }
+  table.folio td {
+    padding: 6.5px 10px;
+    border-bottom: 1px solid var(--rule-soft);
+    color: var(--ink);
+  }
+  table.folio tr.highlight td {
+    background: rgba(139, 38, 29, 0.085);
+    font-weight: 600;
+  }
+  table.folio tr.best td {
+    background: rgba(47, 82, 58, 0.1);
+    font-weight: 600;
+  }
+  table.folio th.num, table.folio td.num { text-align: right; font-family: 'JetBrains Mono', monospace; font-size: 13.2px; }
+
+  /* Bar chart rows */
+  .bar-row {
+    display: grid;
+    grid-template-columns: 162px 1fr 60px;
+    gap: 10px;
+    align-items: center;
+    margin-bottom: 6px;
+    font-size: 14.5px;
+  }
+  .bar-track {
+    height: 14px;
+    background: rgba(122, 89, 44, 0.16);
+    border: 1px solid rgba(122, 89, 44, 0.32);
+    border-radius: 1px;
+    overflow: hidden;
+    position: relative;
+  }
+  .bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #7c231a 0%, #a83c30 100%);
+  }
+  .bar-fill.acc { background: linear-gradient(90deg, #2d5139 0%, #4b7958 100%); }
+  .bar-fill.brass { background: linear-gradient(90deg, #8b6620 0%, #be9236 100%); }
+
+  .mono {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.86em;
+    background: rgba(122, 89, 44, 0.13);
+    padding: 1px 5px;
+    border-radius: 2px;
+  }
+
+  .tag {
+    display: inline-block;
+    border: 1px solid var(--rule);
+    background: rgba(255, 248, 228, 0.72);
+    padding: 2px 8px;
+    font-size: 13px;
+    border-radius: 2px;
+    margin: 2px 3px 2px 0;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .tag.crimson { border-color: var(--crimson); color: var(--crimson); font-family: 'Crimson Pro', serif; font-weight: 600; }
+  .tag.forest { border-color: var(--forest); color: var(--forest); font-family: 'Crimson Pro', serif; font-weight: 600; }
+
+  .callout {
+    border-left: 3.5px solid var(--crimson);
+    background: rgba(139, 38, 29, 0.065);
+    padding: 10px 14px;
+    font-size: 15.5px;
+    line-height: 1.42;
+    font-style: italic;
+  }
+  .callout.green { border-left-color: var(--forest); background: rgba(47, 82, 58, 0.07); }
+
+  /* Plate framing for embedded figures */
+  .plate {
+    border: 1px solid var(--rule);
+    background: #f8f0da;
+    padding: 8px;
+    text-align: center;
+    box-shadow: inset 0 0 10px rgba(120, 82, 34, 0.14);
+  }
+  .plate img {
+    max-width: 100%;
+    max-height: 310px;
+    object-fit: contain;
+    filter: sepia(0.24) contrast(0.96) brightness(0.99);
+    mix-blend-mode: multiply;
+  }
+  .plate figcaption {
+    font-size: 12.5px;
+    font-style: italic;
+    color: var(--ink-muted);
+    margin-top: 4px;
+  }
+
+  /* Cover slide styling */
+  .cover {
+    text-align: center;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+  }
+  .cover .uni {
+    font-size: 14px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+  .cover .course-badge {
+    display: inline-block;
+    border-top: 1px solid var(--brass);
+    border-bottom: 1px solid var(--brass);
+    padding: 4px 18px;
+    font-size: 15px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--crimson);
+    margin: 4px 0 8px;
+  }
+  .cover h1 {
+    font-size: clamp(34px, 4.1vw, 48px);
+    line-height: 1.16;
+    max-width: 860px;
+    font-weight: 800;
+  }
+  .cover .subtitle {
+    font-size: 19px;
+    font-style: italic;
+    color: var(--ink-soft);
+    max-width: 720px;
+    margin-top: 2px;
+  }
+  .cover .authors {
+    margin-top: 16px;
+    display: flex;
+    gap: 36px;
+    justify-content: center;
+    padding-top: 14px;
+    border-top: 1px solid var(--rule-soft);
+  }
+  .cover .author { text-align: center; }
+  .cover .author strong { display: block; font-family: 'Playfair Display', serif; font-size: 18px; }
+  .cover .author span { font-size: 14.5px; color: var(--ink-muted); }
+
+  /* Running footer */
+  .running-foot {
+    margin-top: 10px;
+    padding-top: 6px;
+    border-top: 1px solid var(--rule-soft);
+    display: flex;
+    justify-content: space-between;
+    font-size: 12.5px;
+    color: var(--ink-muted);
+    font-style: italic;
+  }
+
+  /* Flow diagram */
+  .flow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .flow-step {
+    flex: 1;
+    border: 1px solid var(--rule);
+    background: rgba(255, 249, 232, 0.65);
+    padding: 11px 9px;
+    text-align: center;
+    border-radius: 3px;
+  }
+  .flow-step strong { display: block; font-family: 'Playfair Display', serif; color: var(--crimson); font-size: 15px; margin-bottom: 3px; }
+  .flow-step span { font-size: 13.5px; color: var(--ink-soft); }
+  .flow-arrow { color: var(--brass); font-size: 20px; font-weight: bold; }
+
+  /* Navigation bar below book */
+  .nav-bar {
+    position: fixed;
+    bottom: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: rgba(28, 19, 13, 0.88);
+    border: 1px solid rgba(182, 146, 86, 0.45);
+    padding: 6px 16px;
+    border-radius: 999px;
+    color: #efe1be;
+    font-size: 13.5px;
+    z-index: 100;
+    backdrop-filter: blur(6px);
+  }
+  .nav-bar button {
+    background: transparent;
+    border: 1px solid rgba(182, 146, 86, 0.45);
+    color: #f4e6c3;
+    padding: 3px 11px;
+    border-radius: 999px;
+    cursor: pointer;
+    font-family: 'Crimson Pro', serif;
+    font-size: 14px;
+    transition: background 0.2s;
+  }
+  .nav-bar button:hover { background: rgba(156, 116, 36, 0.38); }
+  .dots { display: flex; gap: 5px; align-items: center; }
+  .dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: rgba(239, 225, 190, 0.28);
+    cursor: pointer;
+    transition: transform 0.2s, background 0.2s;
+  }
+  .dot.active { background: #d4a64a; transform: scale(1.3); }
+
+  @media (max-width: 900px) {
+    .slide { padding: 26px 26px 24px 32px; height: 86vh; overflow-y: auto; }
+    .grid-2, .grid-2-wide, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+    .flow { flex-direction: column; }
+    .flow-arrow { transform: rotate(90deg); }
+  }
+
+  @media print {
+    @page { size: landscape; margin: 0; }
+    html, body { height: auto; overflow: visible; background: none; }
+    .stage { display: block; padding: 0; width: auto; height: auto; }
+    .slide {
+      position: relative; opacity: 1 !important; transform: none !important;
+      pointer-events: auto; width: 100vw; height: 100vh;
+      page-break-after: always; box-shadow: none; border-radius: 0;
+    }
+    .nav-bar { display: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="stage">
+
+  <!-- SLIDE 1: COVER -->
+  <section class="slide active" data-title="Trang bìa">
+    <div class="stain" style="width:220px;height:220px;top:-40px;left:-45px;"></div>
+    <div class="stain" style="width:190px;height:190px;bottom:-35px;right:40px;"></div>
+    <div class="ribbon">I</div>
+    <div class="content cover">
+      <div class="uni">Đại học Quốc gia TP.HCM — Trường Đại học Công nghệ Thông tin (UIT)</div>
+      <div class="course-badge">Đồ án Môn học NT120.R12 · Nhóm STT 22</div>
+      <h1>Phân loại Thiết bị IoT<br>trong mạng Smart Home<br>bằng Machine Learning</h1>
+      <div class="ornament">✦ ❧ ✦</div>
+      <p class="subtitle">Nhận diện không giải mã payload (Payload-agnostic), kiểm thử theo chuỗi thời gian thực và tối ưu hóa mô hình cho thiết bị Edge Router</p>
+      <div class="authors">
+        <div class="author">
+          <strong>Nguyễn Duy Quốc Bảo</strong>
+          <span>MSSV: 23520119 · Trưởng nhóm</span>
+        </div>
+        <div class="author">
+          <strong>Nguyễn Thái Hùng</strong>
+          <span>MSSV: 24520613 · Thành viên</span>
+        </div>
+      </div>
+      <div style="margin-top:10px;font-size:14px;color:var(--ink-muted);">Học kỳ 1, Năm học 2026–2027 · github.com/baongdqu/iot_device_classification</div>
+    </div>
+  </section>
+
+  <!-- SLIDE 2: PROBLEM STATEMENT -->
+  <section class="slide" data-title="Đặt vấn đề">
+    <div class="ribbon">II</div>
+    <div class="running-head"><span>Chương I · Đặt vấn đề</span><span>NT120.R12 — Nhóm 22</span></div>
+    <h2 class="slide-title">1. Bối cảnh &amp; Phát biểu Bài toán</h2>
+    <p class="slide-kicker">Tại sao cần phân loại thiết bị IoT mà không đọc nội dung gói tin?</p>
+    <div class="content">
+      <div class="grid-2">
+        <div class="card">
+          <h3>Thách thức Mạng Smart Home</h3>
+          <ul class="clean">
+            <li>Số lượng thiết bị IoT tăng nhanh nhưng phần lớn <strong>không có màn hình/agent bảo mật</strong>.</li>
+            <li>Lưu lượng hiện đại đa số mã hóa <strong>TLS/HTTPS</strong> → Deep Packet Inspection (DPI) kém hiệu quả và xâm phạm quyền riêng tư.</li>
+            <li>Địa chỉ MAC/IP dễ bị giả mạo (MAC spoofing), cần chữ ký hành vi lưu lượng.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Mục tiêu Đồ án</h3>
+          <ul class="clean">
+            <li>Phân loại <strong>21 lớp thiết bị</strong> (và <strong>8 nhóm Category</strong>) chỉ từ metadata thống kê gói tin.</li>
+            <li>Hỗ trợ <strong>Automatic Device Inventory</strong> (tự động lập danh mục) và cảnh báo thiết bị bất thường.</li>
+            <li>Đánh giá theo kịch bản triển khai kép: <strong>Server Ensemble</strong> vs <strong>Edge Router</strong>.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="callout">
+        <strong>Câu hỏi nghiên cứu cốt lõi:</strong> Có thể duy trì độ chính xác <strong>&gt; 97%</strong> trên ngày tương lai độc lập mà chỉ dùng thống kê metadata (payload-agnostic) và rút gọn xuống <strong>Top 8 đặc trưng</strong> đủ nhẹ cho Edge Router không?
+      </div>
+    </div>
+    <div class="running-foot"><span>Dựa trên dữ liệu UNSW Smart Home IoT Traffic (IEEE TMC 2018)</span><span>Trang 2 / 12</span></div>
+  </section>
+
+  <!-- SLIDE 3: DATASET & SPLIT -->
+  <section class="slide" data-title="Dữ liệu & Time-based Split">
+    <div class="ribbon">III</div>
+    <div class="running-head"><span>Chương II · Dữ liệu Thực nghiệm</span><span>NT120.R12 — Nhóm 22</span></div>
+    <h2 class="slide-title">2. Bộ dữ liệu &amp; Chiến lược Time-based Split</h2>
+    <p class="slide-kicker">Chống triệt để rò rỉ dữ liệu chuỗi thời gian (Zero Temporal Data Leakage)</p>
+    <div class="content">
+      <div class="grid-4">
+        <div class="stat-box"><div class="stat-val">2.33M</div><div class="stat-lbl">Gói tin thô (4 ngày)</div></div>
+        <div class="stat-box green"><div class="stat-val">160,582</div><div class="stat-lbl">Cửa sổ Train (23–25/09)</div></div>
+        <div class="stat-box brass"><div class="stat-val">52,509</div><div class="stat-lbl">Cửa sổ Test (26/09)</div></div>
+        <div class="stat-box"><div class="stat-val">21 / 8</div><div class="stat-lbl">Thiết bị / Nhóm Category</div></div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <h3>Phân chia theo Thời gian (Time-based)</h3>
+          <table class="folio">
+            <thead><tr><th>Tập</th><th>Ngày đo</th><th class="num">Số mẫu</th><th class="num">Tỷ lệ</th></tr></thead>
+            <tbody>
+              <tr><td>Train (Quá khứ)</td><td>16-09-23 → 25</td><td class="num">160,582</td><td class="num">75.3%</td></tr>
+              <tr class="highlight"><td>Test (Tương lai)</td><td>16-09-26</td><td class="num">52,509</td><td class="num">24.7%</td></tr>
+            </tbody>
+          </table>
+          <p style="margin-top:8px;font-size:15px;">Chỉ <strong>fit</strong> <span class="mono">StandardScaler</span> và <span class="mono">LabelEncoder</span> trên tập Train, sau đó transform cho Test.</p>
+        </div>
+        <div class="card">
+          <h3>Đặc điểm Thực tế của Dữ liệu</h3>
+          <ul class="clean">
+            <li><strong>Mất cân bằng cực đoan:</strong> 4 thiết bị lớn (Hub, Camera, Baby Monitor, Echo) chiếm ~62% dữ liệu.</li>
+            <li><strong>Temporal Shift tự nhiên:</strong> 3 thiết bị (<em>Laptop, Android Phone, Blipcare</em>) offline hoàn toàn ngày test 26/09.</li>
+            <li><strong>Dữ liệu sạch:</strong> Không có giá trị NaN/Inf sau tổng hợp cửa sổ 10 giây.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="running-foot"><span>Nguồn: data_preprocessed/dataset_metadata.json</span><span>Trang 3 / 12</span></div>
+  </section>
+
+  <!-- SLIDE 4: PIPELINE & FEATURES -->
+  <section class="slide" data-title="Pipeline & 15 Đặc trưng">
+    <div class="ribbon">IV</div>
+    <div class="running-head"><span>Chương III · Thiết kế Đặc trưng</span><span>NT120.R12 — Nhóm 22</span></div>
+    <h2 class="slide-title">3. Pipeline Tiền xử lý &amp; 15 Đặc trưng Lưu lượng</h2>
+    <p class="slide-kicker">Gom gói tin theo cửa sổ trượt 10 giây — hoàn toàn không đọc Payload</p>
+    <div class="content">
+      <div class="flow">
+        <div class="flow-step"><strong>1. Gói tin thô</strong><span>CSV theo ngày + MAC Mapping</span></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><strong>2. Cửa sổ 10s</strong><span>Group theo (device, window_id)</span></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><strong>3. 15 Đặc trưng</strong><span>Kích thước, tốc độ, giao thức, port</span></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><strong>4. StandardScaler</strong><span>Fit chỉ trên Train (23–25)</span></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><strong>5. ML / Edge</strong><span>Server Ensemble &amp; DT Top 8</span></div>
+      </div>
+      <div class="grid-3">
+        <div class="card">
+          <h3>Kích thước &amp; Lưu lượng</h3>
+          <p><span class="tag">pkt_count</span> <span class="tag">byte_count</span> <span class="tag">size_min</span> <span class="tag">size_max</span> <span class="tag">size_mean</span> <span class="tag">size_std</span></p>
+          <p style="margin-top:6px;font-size:15px;">Phân tách rõ camera video stream (gói lớn ~1400B) với cảm biến heartbeat (gói nhỏ ~70–120B).</p>
+        </div>
+        <div class="card">
+          <h3>Chiều luồng &amp; Tốc độ</h3>
+          <p><span class="tag">out_ratio</span> <span class="tag">pkt_rate</span> <span class="tag">byte_rate</span> <span class="tag">iat_approx</span></p>
+          <p style="margin-top:6px;font-size:15px;">Camera chủ yếu gửi đi (<span class="mono">out_ratio</span> cao), loa thông minh nhận stream về (<span class="mono">out_ratio</span> thấp).</p>
+        </div>
+        <div class="card">
+          <h3>Giao thức &amp; Cổng dịch vụ</h3>
+          <p><span class="tag">tcp_ratio</span> <span class="tag">udp_ratio</span> <span class="tag">has_dns</span> <span class="tag">has_http_https</span> <span class="tag">has_ntp</span></p>
+          <p style="margin-top:6px;font-size:15px;">Bắt dấu vân tay dịch vụ cloud (HTTPS, DNS, NTP) mà không cần giải mã nội dung.</p>
+        </div>
+      </div>
+    </div>
+    <div class="running-foot"><span>Cài đặt tại preprocess.py · WINDOW_SECONDS = 10</span><span>Trang 4 / 12</span></div>
+  </section>
+
+  <!-- SLIDE 5: BENCHMARK 7 MODELS -->
+  <section class="slide" data-title="Benchmark 7 Mô hình">
+    <div class="ribbon">V</div>
+    <div class="running-head"><span>Chương IV · Kết quả Benchmark</span><span>NT120.R12 — Nhóm 22</span></div>
+    <h2 class="slide-title">4. So sánh 7 Mô hình (Full 15 Features · Full Test Set)</h2>
+    <p class="slide-kicker">Đánh giá đồng nhất trên 160,582 mẫu Train và 52,509 mẫu Test độc lập (16-09-26)</p>
+    <div class="content">
+      <div class="grid-2-wide">
+        <div class="card" style="padding:10px 12px;">
+          <table class="folio">
+            <thead><tr><th>Mô hình</th><th class="num">Accuracy</th><th class="num">Bal. Acc</th><th class="num">Macro F1</th><th class="num">Weighted F1</th><th class="num">Latency</th></tr></thead>
+            <tbody>
+              <tr class="best"><td>Random Forest ★</td><td class="num">97.87%</td><td class="num">87.40%</td><td class="num">79.55%</td><td class="num">97.89%</td><td class="num">9.63 µs</td></tr>
+              <tr class="best"><td>XGBoost 🏆</td><td class="num">97.80%</td><td class="num">88.35%</td><td class="num">79.74%</td><td class="num">97.83%</td><td class="num">24.83 µs</td></tr>
+              <tr><td>Decision Tree</td><td class="num">97.53%</td><td class="num">86.56%</td><td class="num">76.11%</td><td class="num">97.65%</td><td class="num">0.36 µs</td></tr>
+              <tr><td>MLP (Neural Net)</td><td class="num">97.06%</td><td class="num">85.80%</td><td class="num">73.97%</td><td class="num">97.21%</td><td class="num">6.53 µs</td></tr>
+              <tr><td>Logistic Regression</td><td class="num">87.06%</td><td class="num">53.82%</td><td class="num">51.03%</td><td class="num">85.73%</td><td class="num">0.39 µs</td></tr>
+              <tr class="highlight"><td>KNN (k=5, full)</td><td class="num">83.02%</td><td class="num">77.86%</td><td class="num">68.98%</td><td class="num">84.44%</td><td class="num">211.39 µs</td></tr>
+              <tr><td>Dummy (Majority)</td><td class="num">16.45%</td><td class="num">5.56%</td><td class="num">1.57%</td><td class="num">4.65%</td><td class="num">0.01 µs</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="card">
+          <h3>Biểu đồ Macro F1 (%)</h3>
+          <div class="bar-row"><span>XGBoost</span><div class="bar-track"><div class="bar-fill acc" style="width:79.74%"></div></div><span class="mono">79.74</span></div>
+          <div class="bar-row"><span>Random Forest</span><div class="bar-track"><div class="bar-fill acc" style="width:79.55%"></div></div><span class="mono">79.55</span></div>
+          <div class="bar-row"><span>Decision Tree</span><div class="bar-track"><div class="bar-fill brass" style="width:76.11%"></div></div><span class="mono">76.11</span></div>
+          <div class="bar-row"><span>MLP Neural Net</span><div class="bar-track"><div class="bar-fill brass" style="width:73.97%"></div></div><span class="mono">73.97</span></div>
+          <div class="bar-row"><span>KNN (full)</span><div class="bar-track"><div class="bar-fill" style="width:68.98%"></div></div><span class="mono">68.98</span></div>
+          <div class="bar-row"><span>LogReg</span><div class="bar-track"><div class="bar-fill" style="width:51.03%"></div></div><span class="mono">51.03</span></div>
+          <div class="bar-row"><span>Dummy</span><div class="bar-track"><div class="bar-fill" style="width:1.57%"></div></div><span class="mono">1.57</span></div>
+          <p style="font-size:14px;color:var(--ink-soft);margin-top:8px;"><em>Ghi chú:</em> Nhóm mô hình cây vượt trội rõ rệt so với tuyến tính &amp; khoảng cách.</p>
+        </div>
+      </div>
+    </div>
+    <div class="running-foot"><span>Nguồn: reports/benchmark_results.csv (đồng nhất full test 52,509 mẫu)</span><span>Trang 5 / 12</span></div>
+  </section>
+
+  <!-- SLIDE 6: TIME-AWARE TUNING & EDGE TOP 8 -->
+  <section class="slide" data-title="Tuning & Edge Top 8">
+    <div class="ribbon">VI</div>
+    <div class="running-head"><span>Chương V · Tối ưu hóa Edge AI</span><span>NT120.R12 — Nhóm 22</span></div>
+    <h2 class="slide-title">5. Tuning Time-aware &amp; Rút gọn Đặc trưng Top 8</h2>
+    <p class="slide-kicker">Quy trình nghiêm ngặt: Search (23→24) · Chọn đặc trưng (25) · Báo cáo cuối (26)</p>
+    <div class="content">
+      <div class="grid-2">
+        <div class="card">
+          <h3>Kết quả Pruning (Validation ngày 25)</h3>
+          <table class="folio">
+            <thead><tr><th>Bộ đặc trưng</th><th class="num">RF Acc</th><th class="num">RF F1</th><th class="num">DT Acc</th><th class="num">DT F1</th></tr></thead>
+            <tbody>
+              <tr><td>Full 15</td><td class="num">97.74%</td><td class="num">82.20%</td><td class="num">97.60%</td><td class="num">71.15%</td></tr>
+              <tr class="best"><td>Top 8 Edge ★</td><td class="num">98.07%</td><td class="num">83.23%</td><td class="num">97.88%</td><td class="num">80.33%</td></tr>
+              <tr><td>Top 5 Minimal</td><td class="num">96.83%</td><td class="num">81.31%</td><td class="num">96.63%</td><td class="num">79.24%</td></tr>
+            </tbody>
+          </table>
+          <h3 style="margin-top:12px;">Kết quả cuối trên Test độc lập (ngày 26)</h3>
+          <table class="folio">
+            <thead><tr><th>Mô hình đã Tuning</th><th class="num">Accuracy</th><th class="num">Macro F1</th><th class="num">Fit time</th></tr></thead>
+            <tbody>
+              <tr><td>RF Full 15 (tuned)</td><td class="num">97.80%</td><td class="num">78.87%</td><td class="num">8.04s</td></tr>
+              <tr><td>DT Full 15 (tuned)</td><td class="num">97.55%</td><td class="num">76.93%</td><td class="num">0.55s</td></tr>
+              <tr class="best"><td>DT Top 8 Edge ★</td><td class="num">97.54%</td><td class="num">76.84%</td><td class="num">0.27s</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="card">
+          <h3>Top 8 Đặc trưng (đã loại đa cộng tuyến)</h3>
+          <p><span class="tag">size_min</span> <span class="tag">size_max</span> <span class="tag">size_mean</span> <span class="tag">has_http_https</span> <span class="tag">size_std</span> <span class="tag">udp_ratio</span> <span class="tag">tcp_ratio</span> <span class="tag">byte_count</span></p>
+          <p style="font-size:15px;margin-top:7px;">Đã loại bỏ <span class="mono">byte_rate</span> và <span class="mono">pkt_rate</span> (trùng tuyến tính r = 1.0 với count trong cửa sổ 10s).</p>
+          <div class="grid-2" style="gap:10px;margin-top:12px;">
+            <div class="stat-box green"><div class="stat-val">233.6 KB</div><div class="stat-lbl">Kích thước artifact</div></div>
+            <div class="stat-box brass"><div class="stat-val">0.30 µs</div><div class="stat-lbl">CPU median (~3.38M/s)</div></div>
+          </div>
+          <p style="font-size:13.5px;color:var(--ink-muted);margin-top:8px;"><em>Ghi chú trung thực:</em> 0.2962 µs/mẫu (p95: 0.3251 µs) là benchmark trên CPU host (nhanh hơn DT Full 15: 0.3324 µs), <strong>chưa đo trên router đích</strong>.</p>
+        </div>
+      </div>
+    </div>
+    <div class="running-foot"><span>Nguồn: tune_and_prune.py &amp; models/edge_model_metadata.json</span><span>Trang 6 / 12</span></div>
+  </section>
+
+  <!-- SLIDE 7: DUAL-MODE DEPLOYMENT -->
+  <section class="slide" data-title="Triển khai Kép Edge vs Server">
+    <div class="ribbon">VII</div>
+    <div class="running-head"><span>Chương V · Kiến trúc Triển khai</span><span>NT120.R12 — Nhóm 22</span></div>
+    <h2 class="slide-title">6. Chiến lược Triển khai Kép (Dual-Mode Trade-off)</h2>
+    <p class="slide-kicker">Phối hợp nhịp nhàng giữa tốc độ tại biên và độ tin cậy xác suất tại trung tâm</p>
+    <div class="content">
+      <div class="card">
+        <table class="folio">
+          <thead><tr><th>Tiêu chí Kỹ thuật</th><th>⚡ Edge Router (DT Top 8)</th><th>🌲 Server Ensemble (RF / XGBoost)</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Accuracy / Macro F1 (Test 26)</strong></td><td>97.54% / 76.84%</td><td><strong>97.87% / 79.74%</strong></td></tr>
+            <tr><td><strong>Dung lượng mô hình</strong></td><td><strong>233.6 KB</strong> (nạp gọn vào RAM)</td><td>4.5 MB (XGB) – 62.0 MB (RF)</td></tr>
+            <tr><td><strong>Độ trễ suy diễn (CPU)</strong></td><td><strong>0.30 µs / mẫu</strong> (~3.38M mẫu/s)</td><td>9.63 µs (RF) – 24.83 µs (XGB)</td></tr>
+            <tr><td><strong>Số đặc trưng cần trích xuất</strong></td><td><strong>8 đặc trưng</strong> (giảm 47%)</td><td>15 đặc trưng đầy đủ</td></tr>
+            <tr><td><strong>Hiệu chuẩn xác suất bắt Rogue</strong></td><td>Trung bình (DT dễ tự tin 100%)</td><td><strong>Rất tốt</strong> (RF mượt, bắt lỗi cao hơn)</td></tr>
+            <tr><td><strong>Vai trò đề xuất</strong></td><td>Lọc nhanh trực tiếp trên Gateway</td><td>Xác minh thiết bị lạ &amp; kiểm toán</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout green">
+        <strong>Kiến trúc lai đề xuất:</strong> Edge Router phân loại siêu nhanh các cửa sổ lưu lượng thông thường; chỉ chuyển tiếp các cửa sổ có <strong>độ tin cậy thấp (&lt; 60%)</strong> hoặc nhãn bất thường về Server Ensemble để phân tích chuyên sâu.
+      </div>
+    </div>
+    <div class="running-foot"><span>Đối chiếu thực nghiệm từ reports/ &amp; DANH_GIA_CHAT_LUONG_MO_HINH.md</span><span>Trang 7 / 12</span></div>
+  </section>
+
+  <!-- SLIDE 8: CLASS IMBALANCE & CATEGORY -->
+  <section class="slide" data-title="Mất cân bằng lớp & Category">
+    <div class="ribbon">VIII</div>
+    <div class="running-head"><span>Chương VI · Phân tích Mất cân bằng</span><span>NT120.R12 — Nhóm 22</span></div>
+    <h2 class="slide-title">7. Xử lý Mất cân bằng Lớp &amp; Phân loại 8 Nhóm</h2>
+    <p class="slide-kicker">Thực nghiệm có kiểm soát (experiment_imbalance.py) — giữ nguyên phân bố thật tập Test</p>
+    <div class="content">
+      <div class="grid-2">
+        <div class="card">
+          <h3>Hiệu quả của class_weight / sample_weight</h3>
+          <table class="folio">
+            <thead><tr><th>Thiết bị (Train / Test)</th><th class="num">Default F1</th><th class="num">Balanced F1</th></tr></thead>
+            <tbody>
+              <tr class="best"><td>IPhone — DT (14 / 26)</td><td class="num">7.41%</td><td class="num">19.51%</td></tr>
+              <tr class="best"><td>IPhone — RF (14 / 26)</td><td class="num">7.41%</td><td class="num">13.79%</td></tr>
+              <tr class="best"><td>IPhone — XGB (14 / 26)</td><td class="num">20.69%</td><td class="num">24.24%</td></tr>
+              <tr class="best"><td>Belkin switch — XGB (2903 / 818)</td><td class="num">76.00%</td><td class="num">81.83%</td></tr>
+              <tr><td>NEST smoke — DT (13 / 5)</td><td class="num">6.25%</td><td class="num">44.44%</td></tr>
+            </tbody>
+          </table>
+          <p style="font-size:14px;color:var(--ink-soft);margin-top:8px;">Balanced Acc tăng ở DT (86.56%→87.09%) và XGB (88.35%→89.05%), nhưng Macro F1 tổng giảm nhẹ do Precision lớp cực hiếm giảm.</p>
+        </div>
+        <div class="card">
+          <h3>Góc nhìn Bổ sung: 8 Nhóm Category</h3>
+          <div class="grid-2" style="gap:10px;margin:8px 0 12px;">
+            <div class="stat-box green"><div class="stat-val">98.05%</div><div class="stat-lbl">Accuracy (RF 8 nhóm)</div></div>
+            <div class="stat-box brass"><div class="stat-val">91.32%</div><div class="stat-lbl">Macro F1 (RF 8 nhóm)</div></div>
+          </div>
+          <p style="font-size:15.5px;line-height:1.45;">Ở cấp danh mục chức năng (<em>Camera, Sensor/Alarm, Smart Plug/Switch, Hub, Audio/Media, Health/Wellness, Printer, Non-IoT</em>), hiệu năng cân bằng vượt trội nhờ giảm nhiễu giữa các thiết bị cùng hãng (như hệ sinh thái <strong>Belkin Wemo</strong>).</p>
+        </div>
+      </div>
+    </div>
+    <div class="running-foot"><span>Nguồn: reports/imbalance_experiment_results.csv &amp; imbalance_per_class_comparison.csv</span><span>Trang 8 / 12</span></div>
+  </section>
+
+  <!-- SLIDE 9: KNN DEEP DIVE & ERROR ANALYSIS -->
+  <section class="slide" data-title="Phân tích Lỗi & KNN">
+    <div class="ribbon">IX</div>
+    <div class="running-head"><span>Chương VI · Phân tích Lỗi Chuyên sâu</span><span>NT120.R12 — Nhóm 22</span></div>
+    <h2 class="slide-title">8. Ma trận Nhầm lẫn &amp; Hiện tượng KNN Full-data</h2>
+    <p class="slide-kicker">Tại sao KNN tụt từ 96.46% (tập con) xuống 83.02% khi chạy đủ 160k / 52k?</p>
+    <div class="content">
+      <div class="grid-2">
+        <figure class="plate">
+          <img src="../reports/figures/confusion_matrix_best.png" alt="Confusion Matrix Random Forest">
+          <figcaption>Hình 1. Ma trận nhầm lẫn chuẩn hóa — Random Forest (Time-based Test)</figcaption>
+        </figure>
+        <div class="card">
+          <h3>Phát hiện Nghiên cứu Đắt giá</h3>
+          <ul class="clean">
+            <li><strong>KNN Distance Tie-breaking:</strong> Trên full 160,582 mẫu, <em>Withings Smart Baby Monitor</em> (8,640 mẫu test) tụt Recall xuống <strong>0.19</strong> và bị gán nhầm sang <em>Samsung Galaxy Tab</em> (Precision chỉ <strong>0.05</strong>) do trùng vector đặc trưng khoảng cách = 0.</li>
+            <li><strong>Nhầm lẫn cùng hệ sinh thái:</strong> <em>Belkin Wemo switch</em> ↔ <em>motion sensor</em> dùng chung firmware &amp; giao thức UPnP/SSDP.</li>
+            <li><strong>Bài học:</strong> Mô hình cây (RF, XGBoost, DT) ổn định hơn hẳn KNN trên metadata IoT thực tế.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="running-foot"><span>Chạy đồng nhất toàn bộ 7 mô hình bằng evaluate_all.py</span><span>Trang 9 / 12</span></div>
+  </section>
+
+  <!-- SLIDE 10: WEB DASHBOARD DEMO -->
+  <section class="slide" data-title="Ứng dụng IoT Sentinel Guard">
+    <div class="ribbon">X</div>
+    <div class="running-head"><span>Chương VII · Sản phẩm Ứng dụng</span><span>NT120.R12 — Nhóm 22</span></div>
+    <h2 class="slide-title">9. Demo: IoT Sentinel Guard Dashboard</h2>
+    <p class="slide-kicker">Ứng dụng Web Flask + Chart.js phục vụ kiểm kê thiết bị &amp; cảnh báo trực quan</p>
+    <div class="content">
+      <div class="grid-2">
+        <div class="card">
+          <h3>Các Tính năng Chính</h3>
+          <ul class="clean">
+            <li><strong>Chuyển đổi Dual-Mode trực tiếp:</strong> <span class="mono">edge_top8</span>, <span class="mono">decision_tree</span>, <span class="mono">random_forest</span>, <span class="mono">xgboost</span>.</li>
+            <li><strong>Tự động lập danh mục (Device Inventory):</strong> Nhận diện cửa sổ 10s, gán Category &amp; thanh đo Confidence (%).</li>
+            <li><strong>Cảnh báo Thiết bị Lạ (Rogue):</strong> Thanh trượt điều chỉnh ngưỡng động 40%–90%, cập nhật hint tức thời.</li>
+            <li><strong>Chế độ Stream mô phỏng:</strong> Tự động quét liên tục mỗi 2.5 giây với biểu đồ Doughnut &amp; Bar Chart.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Kiểm thử &amp; Độ tin cậy Mã nguồn</h3>
+          <ul class="clean">
+            <li>Sửa nhãn hiển thị XGBoost → <em>Best Macro F1</em>, đồng bộ 21 lớp thiết bị trên cả backend lẫn HTML.</li>
+            <li>Loại bỏ lỗi trùng mẫu khi bấm quét nhanh trong cùng 1 giây, dùng <span class="mono">time.perf_counter()</span>.</li>
+            <li>Kiểm thử end-to-end <span class="mono">test_client()</span> đạt <strong>HTTP 200</strong> trên cả 4 mô hình.</li>
+            <li>Notebook chính thức đã bổ sung <strong>Colab auto-setup</strong> — chạy một chạm trên Google Colab.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="callout green" style="text-align:center;">
+        Khởi chạy nhanh: <span class="mono">cd application</span> → <span class="mono">python app.py</span> → truy cập <span class="mono">http://127.0.0.1:5000</span>
+      </div>
+    </div>
+    <div class="running-foot"><span>Mã nguồn: application/app.py · templates/index.html · static/js/app.js</span><span>Trang 10 / 12</span></div>
+  </section>
+
+  <!-- SLIDE 11: LIMITATIONS & FUTURE WORK -->
+  <section class="slide" data-title="Hạn chế & Hướng phát triển">
+    <div class="ribbon">XI</div>
+    <div class="running-head"><span>Chương VIII · An toàn Thông tin &amp; Thảo luận</span><span>NT120.R12 — Nhóm 22</span></div>
+    <h2 class="slide-title">10. Hạn chế Hiện tại &amp; Hướng Phát triển</h2>
+    <p class="slide-kicker">Nhìn nhận trung thực để hoàn thiện hướng nghiên cứu thực tế</p>
+    <div class="content">
+      <div class="grid-2">
+        <div class="card">
+          <h3>Hạn chế Kỹ thuật đã Ghi nhận</h3>
+          <ul class="clean">
+            <li><strong>Mất cân bằng dữ liệu thật:</strong> Lớp cực hiếm (<em>IPhone</em> 14 mẫu train) và 3 thiết bị offline ngày test 26.</li>
+            <li><strong>Chưa đo trên router vật lý:</strong> 0.2962 µs là benchmark CPU host; cần đo thêm trên OpenWrt/Raspberry Pi.</li>
+            <li><strong>Lưu lượng LAN-to-LAN &amp; QUIC:</strong> <span class="mono">has_http_https</span> gộp cổng 443 cả UDP; gói nội bộ LAN mới gán một chiều gửi.</li>
+            <li><strong>Thiết bị chưa từng thấy (Unknown):</strong> Ngưỡng Confidence chưa thay thế được mô hình Open-set/Out-of-distribution chuyên dụng.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Hướng Mở rộng Tương lai</h3>
+          <ul class="clean">
+            <li><strong>Rolling Evaluation 20 ngày:</strong> Mở rộng từ 4 ngày lên toàn bộ 20 ngày dữ liệu UNSW.</li>
+            <li><strong>Biên dịch sang eBPF / C:</strong> Nhúng trực tiếp cây Decision Tree Top 8 vào OpenWrt firewall/packet hook.</li>
+            <li><strong>Chống tấn công Traffic Padding:</strong> Nghiên cứu đặc trưng bền vững trước kẻ tấn công chèn gói rác giả mạo thiết bị.</li>
+            <li><strong>Hỗ trợ QUIC / HTTP/3:</strong> Bổ sung đặc trưng chuỗi thời gian burst traffic cho giao thức UDP mã hóa.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="running-foot"><span>Đáp ứng mục Thảo luận &amp; An toàn thông tin (NT120)</span><span>Trang 11 / 12</span></div>
+  </section>
+
+  <!-- SLIDE 12: CONCLUSION & Q&A -->
+  <section class="slide" data-title="Kết luận & Hỏi đáp">
+    <div class="ribbon">XII</div>
+    <div class="running-head"><span>Kết luận &amp; Tri ân</span><span>NT120.R12 — Nhóm 22</span></div>
+    <div class="content" style="align-items:center;text-align:center;">
+      <h2 class="slide-title" style="font-size:38px;">Kết luận &amp; Đóng góp Thành viên</h2>
+      <div class="ornament">✦ ❧ ✦</div>
+      <div class="grid-3" style="width:100%;margin:4px 0 8px;">
+        <div class="stat-box green"><div class="stat-val">97.87%</div><div class="stat-lbl">Accuracy Server (RF Full 15)</div></div>
+        <div class="stat-box brass"><div class="stat-val">233.6 KB</div><div class="stat-lbl">Edge DT Top 8 (97.54% Acc)</div></div>
+        <div class="stat-box"><div class="stat-val">91.32%</div><div class="stat-lbl">Macro F1 cấp 8 Category</div></div>
+      </div>
+      <div class="card" style="width:100%;text-align:left;">
+        <table class="folio">
+          <thead><tr><th>STT</th><th>MSSV</th><th>Họ và tên</th><th>Đóng góp chính</th><th class="num">Tỷ lệ</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td class="mono">23520119</td><td><strong>Nguyễn Duy Quốc Bảo</strong></td><td>Trưởng nhóm: Tiền xử lý Time-based, benchmark 7 mô hình, thực nghiệm KNN full-data &amp; imbalance, dashboard Flask</td><td class="num">100%</td></tr>
+            <tr><td>2</td><td class="mono">24520613</td><td><strong>Nguyễn Thái Hùng</strong></td><td>Tuning time-aware (23→24→25→26), rút gọn Top 8 Edge Router, phân tích lỗi &amp; hoàn thiện báo cáo</td><td class="num">100%</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p style="font-family:'Playfair Display',serif;font-size:24px;font-style:italic;color:var(--crimson);margin-top:10px;">Xin trân trọng cảm ơn Quý Thầy Cô đã lắng nghe! — Hỏi &amp; Đáp</p>
+      <p style="font-size:14px;color:var(--ink-muted);">Mã nguồn &amp; Notebook (13/13 output): <span class="mono">github.com/baongdqu/iot_device_classification</span></p>
+    </div>
+  </section>
+
+</div>
+
+<!-- Navigation controls -->
+<div class="nav-bar" aria-label="Điều hướng slide">
+  <button id="btn-prev" title="Slide trước (←)">← Trước</button>
+  <div class="dots" id="dots"></div>
+  <span id="page-indicator" style="font-family:'JetBrains Mono',monospace;font-size:12.5px;min-width:46px;text-align:center;">1 / 12</span>
+  <button id="btn-next" title="Slide tiếp (→)">Tiếp →</button>
+  <button id="btn-fs" title="Toàn màn hình (F)">⛶</button>
+  <button id="btn-print" title="In / Xuất PDF">⎙ PDF</button>
+</div>
+
+<script>
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const dotsEl = document.getElementById('dots');
+  const indicator = document.getElementById('page-indicator');
+  let current = 0;
+
+  slides.forEach((s, i) => {
+    const d = document.createElement('div');
+    d.className = 'dot' + (i === 0 ? ' active' : '');
+    d.title = `${i + 1}. ${s.dataset.title || ''}`;
+    d.addEventListener('click', () => go(i));
+    dotsEl.appendChild(d);
+  });
+
+  function go(index) {
+    if (index < 0 || index >= slides.length) return;
+    slides.forEach((s, i) => {
+      s.classList.remove('active', 'prev');
+      if (i === index) s.classList.add('active');
+      else if (i < index) s.classList.add('prev');
+    });
+    Array.from(dotsEl.children).forEach((d, i) => d.classList.toggle('active', i === index));
+    current = index;
+    indicator.textContent = `${current + 1} / ${slides.length}`;
+  }
+
+  document.getElementById('btn-prev').addEventListener('click', () => go(current - 1));
+  document.getElementById('btn-next').addEventListener('click', () => go(current + 1));
+  document.getElementById('btn-fs').addEventListener('click', () => {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
+    else document.exitFullscreen().catch(() => {});
+  });
+  document.getElementById('btn-print').addEventListener('click', () => window.print());
+
+  document.addEventListener('keydown', (e) => {
+    if (['ArrowRight', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); go(current + 1); }
+    else if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); go(current - 1); }
+    else if (e.key === 'Home') go(0);
+    else if (e.key === 'End') go(slides.length - 1);
+    else if (e.key.toLowerCase() === 'f') document.getElementById('btn-fs').click();
+  });
+</script>
+</body>
+</html>
