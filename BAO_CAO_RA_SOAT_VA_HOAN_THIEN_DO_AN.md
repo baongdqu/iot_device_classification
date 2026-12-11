@@ -6,6 +6,8 @@
 
 ---
 
+> **Cập nhật Macro F1:** mã nguồn hiện tính trên tập 21 nhãn cố định từ metadata. Các điểm Macro F1 trong báo cáo này là số liệu từ lần chạy cũ và cần được tạo lại trước khi trích dẫn theo chuẩn 21 lớp. Xem [ghi chú chuyển đổi metric](reports/MACRO_F1_21_CLASS_NOTE.md).
+
 ## 1. Tóm tắt Kết quả Rà soát (Executive Summary)
 
 Đồ án giải quyết trọn vẹn **Đề tài số #18** (*IoT Device Identification from Network Traffic*) theo danh mục đề tài gợi ý của giảng viên (`course/NT120_Suggested_Project_Topics.pdf`):

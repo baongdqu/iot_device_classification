@@ -3,6 +3,8 @@
 **Môn học:** NT120 — Nhập môn Trí tuệ Nhân tạo cho Mạng máy tính và An toàn thông tin  
 **Sản phẩm hoàn thiện:** Mô hình tối ưu hóa Edge Router & Ứng dụng Web Dashboard Giám sát IoT thời gian thực
 
+> **Cập nhật Macro F1:** mã nguồn hiện tính trên tập 21 nhãn cố định từ metadata. Các điểm Macro F1 trong bảng dưới đây là số liệu từ lần chạy cũ và cần được tạo lại trước khi trích dẫn theo chuẩn 21 lớp. Xem [ghi chú chuyển đổi metric](reports/MACRO_F1_21_CLASS_NOTE.md).
+
 ---
 
 ## 1. Tối ưu hóa Mô hình & Rút gọn Đặc trưng (Feature Pruning)

@@ -5,11 +5,13 @@
 
 ---
 
+> **Cập nhật Macro F1:** mã nguồn hiện tính trên tập 21 nhãn cố định từ metadata. Các điểm Macro F1 trong bảng dưới đây là số liệu từ lần chạy cũ và cần được tạo lại trước khi trích dẫn theo chuẩn 21 lớp. Xem [ghi chú chuyển đổi metric](reports/MACRO_F1_21_CLASS_NOTE.md).
+
 ## 1. Tổng quan Thực nghiệm Giai đoạn 2
 
 - **Tập Train (3 ngày đầu):** 160,582 mẫu cửa sổ 10s (tương ứng 1,877,610 gói tin).
 - **Tập Test (Ngày tiếp theo):** 52,509 mẫu cửa sổ 10s (tương ứng 449,646 gói tin).
-- **Số lớp phân loại:** 20 dòng thiết bị IoT thực tế.
+- **Số nhãn phân loại:** 21 nhãn trong metadata, gồm 20 thiết bị IoT và `Laptop` thuộc nhóm `Non-IoT`.
 - **Số mô hình thử nghiệm:** 7 mô hình (gồm 2 Baselines và 5 giải thuật ML đại diện).
 - **Cố định ngẫu nhiên:** `RANDOM_STATE = 42`.
 

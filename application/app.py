@@ -69,7 +69,7 @@ models = {
         "features": scaled_cols
     },
     "xgboost": {
-        "name": "XGBoost (Best Macro F1 - Server Mode)",
+        "name": "XGBoost (Server Mode)",
         "type": "server",
         "model": joblib.load(os.path.join(MODELS_DIR, "xgboost.joblib")),
         "latency_us": 24.8,

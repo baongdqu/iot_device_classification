@@ -7,6 +7,8 @@
 
 ---
 
+> **Cập nhật Macro F1:** mã nguồn hiện tính trên tập 21 nhãn cố định từ metadata. Các điểm Macro F1 trong tài liệu này là số liệu từ lần chạy cũ và cần được tạo lại trước khi trích dẫn theo chuẩn 21 lớp. Xem [ghi chú chuyển đổi metric](reports/MACRO_F1_21_CLASS_NOTE.md).
+
 ## 📌 1. Tổng quan: Mô hình đã đạt chuẩn xuất sắc như thế nào?
 
 Dưới góc độ yêu cầu học thuật của môn học **NT120**, mô hình huấn luyện đã đạt chất lượng **vượt mức kỳ vọng** với các điểm nhấn cốt lõi:

@@ -26,6 +26,7 @@ from sklearn.metrics import (
     precision_score,
     recall_score,
 )
+from metrics_utils import macro_f1_score_fixed_labels
 from xgboost import XGBClassifier
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -34,7 +35,7 @@ REPORTS_DIR = os.path.join(BASE_DIR, "reports")
 RANDOM_STATE = 42
 
 
-def evaluate(name, model, X_tr, y_tr, X_te, y_te, sample_weight=None):
+def evaluate(name, model, X_tr, y_tr, X_te, y_te, labels, sample_weight=None):
     t0 = time.perf_counter()
     if sample_weight is not None:
         model.fit(X_tr, y_tr, sample_weight=sample_weight)
@@ -47,9 +48,9 @@ def evaluate(name, model, X_tr, y_tr, X_te, y_te, sample_weight=None):
             "Experiment": name,
             "Accuracy (%)": round(accuracy_score(y_te, y_pred) * 100, 2),
             "Balanced Acc (%)": round(balanced_accuracy_score(y_te, y_pred) * 100, 2),
-            "Macro Precision (%)": round(precision_score(y_te, y_pred, average="macro", zero_division=0) * 100, 2),
-            "Macro Recall (%)": round(recall_score(y_te, y_pred, average="macro", zero_division=0) * 100, 2),
-            "Macro F1 (%)": round(f1_score(y_te, y_pred, average="macro", zero_division=0) * 100, 2),
+            "Macro Precision (%)": round(precision_score(y_te, y_pred, labels=labels, average="macro", zero_division=0) * 100, 2),
+            "Macro Recall (%)": round(recall_score(y_te, y_pred, labels=labels, average="macro", zero_division=0) * 100, 2),
+            "Macro F1 (%)": round(macro_f1_score_fixed_labels(y_te, y_pred, labels) * 100, 2),
             "Weighted F1 (%)": round(f1_score(y_te, y_pred, average="weighted", zero_division=0) * 100, 2),
             "Train Time (s)": round(train_s, 2),
         },
@@ -67,6 +68,8 @@ def main():
 
     scaled_cols = meta["scaled_columns"]
     device_classes = meta["device_classes"]
+    device_labels = np.arange(len(device_classes))
+    category_labels = np.arange(len(meta["category_classes"]))
 
     X_train = train_df[scaled_cols].to_numpy()
     y_train = train_df["device_label"].to_numpy()
@@ -88,7 +91,10 @@ def main():
     preds = {}
     for name, mdl, sw in runs:
         print(f"[*] Running {name}...")
-        row, y_pred = evaluate(name, mdl, X_train, y_train, X_test, y_test, sample_weight=sw)
+        row, y_pred = evaluate(
+            name, mdl, X_train, y_train, X_test, y_test,
+            labels=device_labels, sample_weight=sw,
+        )
         summary_rows.append(row)
         preds[name] = y_pred
         print(f"    -> Acc={row['Accuracy (%)']}% | BalAcc={row['Balanced Acc (%)']}% | Macro F1={row['Macro F1 (%)']}%")
@@ -104,6 +110,7 @@ def main():
         y_tr_cat,
         X_test,
         y_te_cat,
+        labels=category_labels,
     )
     summary_rows.append(cat_row)
     print(f"    -> Acc={cat_row['Accuracy (%)']}% | BalAcc={cat_row['Balanced Acc (%)']}% | Macro F1={cat_row['Macro F1 (%)']}%")

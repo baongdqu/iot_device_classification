@@ -648,6 +648,7 @@
     <div class="running-head"><span>Chương IV · Kết quả Benchmark</span><span>NT120.R12 — Nhóm 22</span></div>
     <h2 class="slide-title">4. So sánh 7 Mô hình (Full 15 Features · Full Test Set)</h2>
     <p class="slide-kicker">Đánh giá đồng nhất trên 160,582 mẫu Train và 52,509 mẫu Test độc lập (16-09-26)</p>
+    <p style="font-size:13px;color:#9a5b13;margin:0 0 10px;"><strong>Lưu ý:</strong> Các điểm Macro F1 ở bảng và biểu đồ này là số cũ, trước khi cố định đủ 21 nhãn; cần chạy lại đánh giá để cập nhật.</p>
     <div class="content">
       <div class="grid-2-wide">
         <div class="card" style="padding:10px 12px;">
@@ -686,6 +687,7 @@
     <div class="running-head"><span>Chương V · Tối ưu hóa Edge AI</span><span>NT120.R12 — Nhóm 22</span></div>
     <h2 class="slide-title">5. Tuning Time-aware &amp; Rút gọn Đặc trưng Top 8</h2>
     <p class="slide-kicker">Quy trình nghiêm ngặt: Search (23→24) · Chọn đặc trưng (25) · Báo cáo cuối (26)</p>
+    <p style="font-size:13px;color:#9a5b13;margin:0 0 10px;"><strong>Lưu ý:</strong> Các điểm Macro F1 trong slide này là số cũ; tính lại theo đủ 21 nhãn trước khi trích dẫn.</p>
     <div class="content">
       <div class="grid-2">
         <div class="card">
@@ -729,6 +731,7 @@
     <div class="running-head"><span>Chương V · Kiến trúc Triển khai</span><span>NT120.R12 — Nhóm 22</span></div>
     <h2 class="slide-title">6. Chiến lược Triển khai Kép (Dual-Mode Trade-off)</h2>
     <p class="slide-kicker">Phối hợp nhịp nhàng giữa tốc độ tại biên và độ tin cậy xác suất tại trung tâm</p>
+    <p style="font-size:13px;color:#9a5b13;margin:0 0 10px;"><strong>Lưu ý:</strong> Các Macro F1 trong bảng là kết quả cũ, chưa được tính lại trên đủ 21 nhãn.</p>
     <div class="content">
       <div class="card">
         <table class="folio">
@@ -756,6 +759,7 @@
     <div class="running-head"><span>Chương VI · Phân tích Mất cân bằng</span><span>NT120.R12 — Nhóm 22</span></div>
     <h2 class="slide-title">7. Xử lý Mất cân bằng Lớp &amp; Phân loại 8 Nhóm</h2>
     <p class="slide-kicker">Thực nghiệm có kiểm soát (experiment_imbalance.py) — giữ nguyên phân bố thật tập Test</p>
+    <p style="font-size:13px;color:#9a5b13;margin:0 0 10px;"><strong>Lưu ý:</strong> Macro F1 ở slide này cũng cần được tạo lại sau khi áp dụng danh sách nhãn cố định.</p>
     <div class="content">
       <div class="grid-2">
         <div class="card">
@@ -830,7 +834,7 @@
         <div class="card">
           <h3>Kiểm thử &amp; Độ tin cậy Mã nguồn</h3>
           <ul class="clean">
-            <li>Sửa nhãn hiển thị XGBoost → <em>Best Macro F1</em>, đồng bộ 21 lớp thiết bị trên cả backend lẫn HTML.</li>
+            <li>Dùng tên XGBoost trung tính trên giao diện; Macro F1 được cập nhật theo cùng tập 21 nhãn trước khi công bố lại điểm.</li>
             <li>Loại bỏ lỗi trùng mẫu khi bấm quét nhanh trong cùng 1 giây, dùng <span class="mono">time.perf_counter()</span>.</li>
             <li>Kiểm thử end-to-end <span class="mono">test_client()</span> đạt <strong>HTTP 200</strong> trên cả 4 mô hình.</li>
             <li>Notebook chính thức đã bổ sung <strong>Colab auto-setup</strong> — chạy một chạm trên Google Colab.</li>

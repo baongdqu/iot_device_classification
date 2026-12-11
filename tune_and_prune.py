@@ -19,7 +19,8 @@ import matplotlib.pyplot as plt
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.tree import DecisionTreeClassifier
 from sklearn.model_selection import RandomizedSearchCV
-from sklearn.metrics import accuracy_score, f1_score
+from sklearn.metrics import accuracy_score, make_scorer
+from metrics_utils import macro_f1_score_fixed_labels
 
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -63,25 +64,25 @@ class ForwardDaySplit:
             yield train_indices, validation_indices
 
 
-def score_model(model, X, y_true):
+def score_model(model, X, y_true, labels):
     """Return held-out classification metrics as percentages."""
     predictions = model.predict(X)
     return {
         "Accuracy (%)": round(accuracy_score(y_true, predictions) * 100, 2),
         "Macro F1 (%)": round(
-            f1_score(y_true, predictions, average="macro", zero_division=0) * 100,
+            macro_f1_score_fixed_labels(y_true, predictions, labels) * 100,
             2,
         ),
     }
 
 
-def run_random_search(name, estimator, parameter_space, X, y, groups):
+def run_random_search(name, estimator, parameter_space, X, y, groups, labels):
     """Search on the chronological 23 -> 24 split; refit on both days."""
     search = RandomizedSearchCV(
         estimator=estimator,
         param_distributions=parameter_space,
         n_iter=8,
-        scoring="f1_macro",
+        scoring=make_scorer(macro_f1_score_fixed_labels, labels=labels),
         cv=ForwardDaySplit(FIT_DAYS),
         random_state=RANDOM_STATE,
         n_jobs=1,
@@ -126,6 +127,7 @@ def main():
 
     scaled_cols = metadata["scaled_columns"]
     raw_feature_cols = metadata["feature_columns"]
+    device_labels = np.arange(len(metadata["device_classes"]))
 
     fit_df = train_df[train_df["source_file"].isin(FIT_DAYS)].copy()
     val_df = train_df[train_df["source_file"] == VALIDATION_DAY].copy()
@@ -178,6 +180,7 @@ def main():
         X_fit,
         y_fit,
         fit_groups,
+        device_labels,
     )
     dt_search, dt_cv_results = run_random_search(
         "Decision Tree Full 15",
@@ -186,6 +189,7 @@ def main():
         X_fit,
         y_fit,
         fit_groups,
+        device_labels,
     )
 
     cv_results_path = os.path.join(
@@ -200,7 +204,7 @@ def main():
         ("Random Forest Full 15", rf_search),
         ("Decision Tree Full 15", dt_search),
     ]:
-        val_metrics = score_model(search.best_estimator_, X_val, y_val)
+        val_metrics = score_model(search.best_estimator_, X_val, y_val, device_labels)
         tuning_summary.append(
             {
                 "Model": name,
@@ -269,7 +273,7 @@ def main():
         start = time.time()
         rf.fit(X_train_subset, y_fit)
         rf_fit_seconds = time.time() - start
-        rf_metrics = score_model(rf, X_val_subset, y_val)
+        rf_metrics = score_model(rf, X_val_subset, y_val, device_labels)
 
         dt = DecisionTreeClassifier(
             **dt_search.best_params_,
@@ -278,7 +282,7 @@ def main():
         start = time.time()
         dt.fit(X_train_subset, y_fit)
         dt_fit_seconds = time.time() - start
-        dt_metrics = score_model(dt, X_val_subset, y_val)
+        dt_metrics = score_model(dt, X_val_subset, y_val, device_labels)
 
         selected_names = [
             raw_feature_cols[scaled_cols.index(column)] for column in columns
@@ -394,7 +398,7 @@ def main():
 
     final_test_rows = []
     for name, model, X_test, fit_seconds in final_test_models:
-        metrics = score_model(model, X_test, y_test)
+        metrics = score_model(model, X_test, y_test, device_labels)
         final_test_rows.append(
             {
                 "Model": name,
@@ -429,6 +433,11 @@ def main():
         "num_features": len(top8_columns),
         "selected_features": top8_names,
         "scaled_columns": top8_columns,
+        "macro_f1_label_count": len(device_labels),
+        "macro_f1_definition": (
+            "Macro F1 over all device labels from dataset_metadata.json; "
+            "labels absent from y_true and y_pred score zero"
+        ),
         "validation_day": VALIDATION_DAY,
         "validation_accuracy": float(
             top8_validation["DT Validation Accuracy (%)"]
@@ -442,8 +451,15 @@ def main():
         "file_size_kb": os.path.getsize(edge_model_path) / 1024,
         "best_params": dt_search.best_params_,
     }
+    edge_metadata_path = os.path.join(MODELS_DIR, "edge_model_metadata.json")
+    if os.path.exists(edge_metadata_path):
+        with open(edge_metadata_path, "r", encoding="utf-8") as f:
+            previous_edge_metadata = json.load(f)
+        if "cpu_benchmark" in previous_edge_metadata:
+            edge_metadata["cpu_benchmark"] = previous_edge_metadata["cpu_benchmark"]
+
     with open(
-        os.path.join(MODELS_DIR, "edge_model_metadata.json"),
+        edge_metadata_path,
         "w",
         encoding="utf-8",
     ) as f:

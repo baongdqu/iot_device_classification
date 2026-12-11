@@ -11,6 +11,8 @@ Dự án tập trung vào bài toán **nhận diện và phân loại thiết b�
 - **Tuning và rút gọn đặc trưng:** Chọn Top 8 trên ngày validation 25, đạt **97.88% Accuracy / 80.33% Macro F1**; trên ngày test độc lập 26, Decision Tree Top 8 đạt **97.54% / 76.84%**. Tệp mô hình hiện tại có dung lượng **233.6 KB**; độ trễ trên router đích chưa được đo.
 - **Ứng dụng:** Dashboard **IoT Sentinel Guard** (Flask + JavaScript + Chart.js) mô phỏng kiểm kê và phân loại các mẫu lưu lượng từ tập test.
 
+> **Cập nhật Macro F1:** mã nguồn và các CSV trong `reports/` đã được chạy lại với toàn bộ 21 nhãn từ metadata. Bảng số trong README, các báo cáo Markdown, slide và phần văn bản notebook vẫn cần đồng bộ theo CSV mới. Xem [ghi chú chuyển đổi metric](reports/MACRO_F1_21_CLASS_NOTE.md).
+
 ---
 
 ## 📊 Tóm tắt kết quả thực nghiệm (Benchmark Summary)

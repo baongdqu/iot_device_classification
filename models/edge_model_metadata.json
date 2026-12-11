@@ -1,32 +1,42 @@
 {
     "num_features": 8,
     "selected_features": [
-        "size_min",
         "size_max",
         "size_mean",
-        "has_http_https",
         "size_std",
-        "udp_ratio",
-        "tcp_ratio",
-        "byte_count"
+        "size_min",
+        "byte_count",
+        "byte_rate",
+        "out_ratio",
+        "iat_approx"
     ],
     "scaled_columns": [
-        "size_min_scaled",
         "size_max_scaled",
         "size_mean_scaled",
-        "has_http_https_scaled",
         "size_std_scaled",
-        "udp_ratio_scaled",
-        "tcp_ratio_scaled",
-        "byte_count_scaled"
+        "size_min_scaled",
+        "byte_count_scaled",
+        "byte_rate_scaled",
+        "out_ratio_scaled",
+        "iat_approx_scaled"
     ],
+    "macro_f1_label_count": 21,
+    "macro_f1_definition": "Macro F1 over all device labels from dataset_metadata.json; labels absent from y_true and y_pred score zero",
     "validation_day": "16-09-25.csv",
-    "validation_accuracy": 97.88,
-    "validation_macro_f1": 80.33,
+    "validation_accuracy": 96.3,
+    "validation_macro_f1": 68.45,
     "test_day": "16-09-26.csv",
-    "test_accuracy": 97.54,
-    "test_macro_f1": 76.84,
-    "file_size_kb": 233.6416015625,
+    "test_accuracy": 96.03,
+    "test_macro_f1": 69.55,
+    "file_size_kb": 278.0634765625,
+    "best_params": {
+        "min_samples_split": 2,
+        "min_samples_leaf": 10,
+        "max_features": 0.8,
+        "max_depth": 15,
+        "criterion": "entropy",
+        "class_weight": "balanced"
+    },
     "cpu_benchmark": {
         "note": "Host CPU batch benchmark (warm-up 5 runs, 30 repeats on 52,509 test samples). Not measured on target OpenWrt/Raspberry Pi router hardware.",
         "mean_us_per_sample": 0.2962,
@@ -34,13 +44,5 @@
         "p95_us_per_sample": 0.3251,
         "throughput_samples_per_sec": 3376097,
         "dt_full15_mean_us_per_sample": 0.3324
-    },
-    "best_params": {
-        "min_samples_split": 20,
-        "min_samples_leaf": 1,
-        "max_features": null,
-        "max_depth": null,
-        "criterion": "entropy",
-        "class_weight": null
     }
 }

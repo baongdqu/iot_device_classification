@@ -48,6 +48,7 @@ from sklearn.metrics import (
     confusion_matrix,
     classification_report
 )
+from metrics_utils import macro_f1_score_fixed_labels
 
 # ==================== CẤU HÌNH ====================
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -175,9 +176,14 @@ def evaluate_model(name, model, X_train, y_train, X_test, y_test, n_classes):
     # Tính toán các chỉ số
     acc = accuracy_score(cur_y_test, y_pred)
     bal_acc = balanced_accuracy_score(cur_y_test, y_pred)
-    macro_prec = precision_score(cur_y_test, y_pred, average="macro", zero_division=0)
-    macro_rec = recall_score(cur_y_test, y_pred, average="macro", zero_division=0)
-    macro_f1 = f1_score(cur_y_test, y_pred, average="macro", zero_division=0)
+    class_ids = np.arange(n_classes)
+    macro_prec = precision_score(
+        cur_y_test, y_pred, labels=class_ids, average="macro", zero_division=0
+    )
+    macro_rec = recall_score(
+        cur_y_test, y_pred, labels=class_ids, average="macro", zero_division=0
+    )
+    macro_f1 = macro_f1_score_fixed_labels(cur_y_test, y_pred, class_ids)
     weighted_f1 = f1_score(cur_y_test, y_pred, average="weighted", zero_division=0)
 
     print(f"    -> Train Time    : {train_time:.2f}s")
@@ -357,9 +363,16 @@ def main():
     print("\n" + "=" * 70)
     print(f"BÁO CÁO CHI TIẾT TỪNG LỚP (CLASSIFICATION REPORT) — {best_model_name}")
     print("=" * 70)
-    unique_labels = sorted(list(set(best_y_true) | set(best_y_pred)))
-    target_names = [classes[i] if i < len(classes) else str(i) for i in unique_labels]
-    print(classification_report(best_y_true, best_y_pred, labels=unique_labels, target_names=target_names, zero_division=0))
+    class_ids = np.arange(len(classes))
+    print(
+        classification_report(
+            best_y_true,
+            best_y_pred,
+            labels=class_ids,
+            target_names=classes,
+            zero_division=0,
+        )
+    )
 
     total_time = time.time() - start_all
     print("=" * 70)
