@@ -75,7 +75,7 @@ Qua ma trận nhầm lẫn (Confusion Matrix), hai thiết bị bị mô hình d
 ---
 
 ### 2.5 Hiệu chuẩn xác suất tin cậy trong Cảnh báo Thiết bị lạ (Confidence Calibration)
-Trong ứng dụng thực tế [application/app.py](file:///c:/Users/s3cr3t/My%20Drive%20%28baongdqu@gmail.com%29/zzz%20k%E1%BB%B9%20n%C4%83ng%20tech%20-%20ai%20%28separator%29/%28%20project%20%29%20machine%20learning%20%C4%91%E1%BB%93%20%C3%A1n%20m%C3%B4n%20nh%E1%BA%ADp%20m%C3%B4n%20ai%20classify%20iot/application/app.py), hệ thống kích hoạt cảnh báo **🚨 Thiết bị Lạ (Rogue Device)** nếu điểm tin cậy `Confidence < 60%`.
+Trong ứng dụng thực tế [application/app.py](application/app.py), hệ thống kích hoạt cảnh báo **🚨 Thiết bị Lạ (Rogue Device)** nếu điểm tin cậy `Confidence < 60%`.
 
 Bảng dưới là phép đo lịch sử trên 52,509 mẫu test của các model Full 15 ban đầu. Nó so sánh confidence ở mẫu đúng/sai trong các lớp đã biết; chưa kiểm chứng thiết bị hoàn toàn ngoài tập huấn luyện và không đại diện cho Decision Tree Top 8 đã tuning:
 

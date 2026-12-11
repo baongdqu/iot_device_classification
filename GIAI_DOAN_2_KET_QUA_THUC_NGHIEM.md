@@ -108,7 +108,7 @@ Biểu đồ trích xuất từ Random Forest đã chỉ ra Top các đặc trư
 
 ## 4. Các Tệp Artifacts đã xuất ra
 
-1. **Bảng dữ liệu kết quả:** [reports/benchmark_results.csv](file:///c:/Users/s3cr3t/My%20Drive%20%28baongdqu@gmail.com%29/zzz%20k%E1%BB%B9%20n%C4%83ng%20tech%20-%20ai%20%28separator%29/%28%20project%20%29%20machine%20learning%20classify%20iot/reports/benchmark_results.csv)
+1. **Bảng dữ liệu kết quả:** [reports/benchmark_results.csv](reports/benchmark_results.csv)
 2. **Biểu đồ so sánh mô hình:** `reports/figures/model_comparison.png`
 3. **Biểu đồ Feature Importance:** `reports/figures/feature_importance.png`
 4. **Biểu đồ Ma trận nhầm lẫn chuẩn hóa:** `reports/figures/confusion_matrix_best.png`
