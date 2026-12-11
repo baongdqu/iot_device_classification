@@ -46,7 +46,7 @@
                 <div class="metric-info">
                     <span class="metric-label">Thiết bị nhận diện được</span>
                     <h2 id="unique-devices" class="metric-value">--</h2>
-                    <span class="metric-hint">Khớp với 20 thiết bị IoT</span>
+                    <span class="metric-hint">Khớp với 21 lớp thiết bị</span>
                 </div>
             </div>
 
@@ -55,7 +55,7 @@
                 <div class="metric-info">
                     <span class="metric-label">Cảnh báo Thiết bị Lạ (Rogue)</span>
                     <h2 id="rogue-alerts" class="metric-value" style="color: #ef4444;">0</h2>
-                    <span class="metric-hint">Độ tin cậy < 60%</span>
+                    <span id="rogue-threshold-hint" class="metric-hint">Độ tin cậy < 60%</span>
                 </div>
             </div>
 
@@ -77,7 +77,7 @@
                     <option value="edge_top8" selected>🚀 Decision Tree Top 8 — Edge candidate (233.6 KB, Test 97.54% Acc, 76.84% Macro F1)</option>
                     <option value="decision_tree">⚡ Decision Tree Full 15 — Standard Edge (0.36 µs, 294 KB, 97.53% Acc)</option>
                     <option value="random_forest">🌲 Random Forest — Server Ensemble (9.63 µs, 97.87% Acc)</option>
-                    <option value="xgboost">🏆 XGBoost — Best Accuracy (24.83 µs, 79.74% F1)</option>
+                    <option value="xgboost">🏆 XGBoost — Best Macro F1 (24.83 µs, 79.74% F1)</option>
                 </select>
             </div>
 

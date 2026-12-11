@@ -150,11 +150,11 @@ def simulate_traffic():
 
     # Lấy mẫu ngẫu nhiên từ tập Test
     feature_cols = selected_model_info.get("features", scaled_cols)
-    sample_rows = test_df.sample(n=sample_size, random_state=int(time.time()) % 1000).copy()
+    sample_rows = test_df.sample(n=sample_size).copy()
     X_input = sample_rows[feature_cols].values
 
-    # Đo thời gian suy diễn thực tế
-    t0 = time.time()
+    # Đo thời gian suy diễn thực tế bằng bộ đếm độ phân giải cao
+    t0 = time.perf_counter()
     predictions = model.predict(X_input)
     
     # Tính toán xác suất tin cậy (Confidence)
@@ -165,7 +165,7 @@ def simulate_traffic():
         # Với mô hình không có predict_proba (hoặc đơn giản)
         confidences = np.ones(len(predictions)) * 0.95
 
-    infer_time_ms = (time.time() - t0) * 1000
+    infer_time_ms = (time.perf_counter() - t0) * 1000
 
     results = []
     category_counts = {}

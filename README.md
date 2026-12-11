@@ -58,8 +58,8 @@ Artifact Top 8 hiện tại là **233.6 KB** (`models/edge_decision_tree_top8.jo
 │   ├── static/                          # CSS giao diện & JS xử lý biểu đồ Chart.js
 │   └── templates/                       # Giao diện HTML Dashboard
 ├── course/                              # Tài liệu môn học & Notebook phân tích
-│   ├── NT120_DoAn_Nhom22_PhanLoaiThietBiIoT.ipynb  # Notebook chính thức nộp bài (Nhóm STT 22)
-│   └── NT120_DoAn_Nhom05_PhanLoaiThietBiIoT.ipynb  # Bản đồng bộ phụ
+│   ├── NT120_DoAn_Nhom22_PhanLoaiThietBiIoT.ipynb  # Notebook chính thức nộp bài (Nhóm STT 22, 13/13 output)
+│   └── NT120_DoAn_KhungMau backup.ipynb            # Bản khung mẫu gốc (backup)
 ├── dataset/                             # Danh sách thiết bị và 20 file nén (.zip) dữ liệu gốc
 │   ├── List_Of_Devices.txt              # Ánh xạ MAC Address sang tên thiết bị
 │   └── *.csv.zip                        # 20 file zip dữ liệu lưu lượng từng ngày

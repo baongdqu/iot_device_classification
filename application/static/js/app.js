@@ -113,6 +113,10 @@ function bindEvents() {
 
     thresholdSlider.addEventListener("input", (e) => {
         thresholdLabel.textContent = `${e.target.value}%`;
+        const rogueHint = document.getElementById("rogue-threshold-hint");
+        if (rogueHint) {
+            rogueHint.textContent = `Độ tin cậy < ${e.target.value}%`;
+        }
     });
 
     modelSelect.addEventListener("change", () => {

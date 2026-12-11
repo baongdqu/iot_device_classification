@@ -22,7 +22,7 @@
 
 | STT | Mục trong Đề cương | Trạng thái kỹ thuật | Vị trí lưu trữ & Đánh giá |
 | :---: | :--- | :---: | :--- |
-| **1** | **Giới thiệu & Phát biểu bài toán** | ✅ Hoàn thiện | `GIAI_DOAN_1...md`, `course/NT120_DoAn_Nhom05...ipynb` (Mục 1) |
+| **1** | **Giới thiệu & Phát biểu bài toán** | ✅ Hoàn thiện | `GIAI_DOAN_1...md`, `course/NT120_DoAn_Nhom22_PhanLoaiThietBiIoT.ipynb` (Mục 1) |
 | **2** | **Khảo sát giải pháp liên quan** | ✅ Hoàn thiện | Phân tích ưu/nhược điểm giữa DPI (kiểm tra payload) và Traffic Fingerprinting |
 | **3** | **Thiết lập môi trường & Nạp dữ liệu** | ✅ Hoàn thiện | `requirements.txt`, 20 CSV tracked Git LFS, `dataset/List_Of_Devices.txt` |
 | **4** | **Tiền xử lý & Trích xuất đặc trưng** | ✅ Hoàn thiện | `preprocess.py`: Cửa sổ trượt 10s, 15 đặc trưng mạng, Time-based Split chuẩn |
@@ -61,11 +61,10 @@
 ## 4. Các Lưu Ý Trọng Tâm Cần Thực Hiện Trước Khi Nộp Bài
 
 1. **Cập nhật Thông tin Nhóm trong Notebook (`course/NT120_DoAn_Nhom22_PhanLoaiThietBiIoT.ipynb`):**
-   - Theo danh sách xác nhận đề tài của lớp (`[NT120.R12] Danh sach dang ky de tai - Xac nhan-v2.pdf`), danh sách chính thức tại **STT 22** gồm:
-     - **Lê Viết Lĩnh** — MSSV: `22520765`
+   - Theo danh sách cập nhật của nhóm (**STT 22**), thành viên thực hiện gồm:
      - **Nguyễn Duy Quốc Bảo** — MSSV: `23520119` (`baongdqu@gmail.com`)
      - **Nguyễn Thái Hùng** — MSSV: `24520613`
-   - Đã đồng bộ 100% ở **Cell 0** và **Cell Mục 9** trong cả 2 file notebook (`NT120_DoAn_Nhom22...` và `NT120_DoAn_Nhom05...`).
+   - Đã đồng bộ 100% ở **Cell 0** và **Cell Mục 9** trong file notebook chính thức (`NT120_DoAn_Nhom22_PhanLoaiThietBiIoT.ipynb`).
 2. **Lưu Outputs trong Notebook ("Restart & Run All"):**
    - Đã chạy thực thi toàn bộ các code cells và nhúng kết quả bảng số liệu và hình ảnh biểu đồ Base64 trực tiếp vào notebook.
 3. **Thuyết minh về số lượng lớp (21 lớp vs 18 lớp):**

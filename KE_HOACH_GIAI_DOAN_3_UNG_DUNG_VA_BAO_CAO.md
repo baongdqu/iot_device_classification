@@ -11,7 +11,7 @@ Giai đoạn 3 là giai đoạn **đưa mô hình vào thực tế** và **hoàn
 1. **Tối ưu hóa mô hình:** Tinh chỉnh siêu tham số (Hyperparameter Tuning) và rút gọn đặc trưng (Feature Selection) để mô hình có thể chạy được trên thiết bị phần cứng hạn chế (Router Gateway / Raspberry Pi).
 2. **Xây dựng ứng dụng thực tế (Application Demo):** Xây dựng một Dashboard kiểm kê và giám sát thiết bị IoT tự động trong thư mục `application/`.
 3. **Phân tích An toàn thông tin & Thảo luận:** Trả lời các câu hỏi về ứng dụng thực tế, độ trễ và khả năng chống chịu trước các kỹ thuật ẩn danh lưu lượng.
-4. **Hoàn thiện tài liệu đồ án:** Điền toàn bộ nội dung khoa học vào notebook [course/NT120_DoAn_Nhom22_IoT_device_classification.ipynb](course/NT120_DoAn_Nhom22_IoT_device_classification.ipynb) và chuẩn bị slide thuyết trình.
+4. **Hoàn thiện tài liệu đồ án:** Điền toàn bộ nội dung khoa học vào notebook [course/NT120_DoAn_Nhom22_PhanLoaiThietBiIoT.ipynb](course/NT120_DoAn_Nhom22_PhanLoaiThietBiIoT.ipynb) và chuẩn bị slide thuyết trình.
 
 ---
 
@@ -51,7 +51,7 @@ Xây dựng ứng dụng **IoT Smart Inventory & Traffic Monitor Dashboard** (b�
 ---
 
 ### Nhiệm vụ 3.4: Hoàn thiện Báo cáo Đồ án & Chuẩn bị Thuyết trình
-1. **Hoàn thiện Notebook báo cáo [course/NT120_DoAn_Nhom22_IoT_device_classification.ipynb](course/NT120_DoAn_Nhom22_IoT_device_classification.ipynb):**
+1. **Hoàn thiện Notebook báo cáo [course/NT120_DoAn_Nhom22_PhanLoaiThietBiIoT.ipynb](course/NT120_DoAn_Nhom22_PhanLoaiThietBiIoT.ipynb):**
    - Điền đầy đủ từ mục 1 đến mục 13 theo đúng quy chuẩn trường UIT.
    - Đảm bảo notebook chạy từ đầu đến cuối qua `Restart & Run All` mà không có lỗi.
 2. **Đối chiếu Checklist tự đánh giá (Mục 12 của đề cương):**
