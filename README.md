@@ -8,14 +8,14 @@ Dự án tập trung vào bài toán **nhận diện và phân loại thiết b�
 
 - **Dữ liệu thực nghiệm:** Bộ dữ liệu đo kiểm thực tế [UNSW Smart Home IoT Traffic Dataset (IEEE TMC 2018)](https://iotanalytics.unsw.edu.au/iottraces) thu thập qua 20 ngày liên tục.
 - **Chiến lược phân chia:** *Time-based Split* (Huấn luyện trên các ngày trước, kiểm thử trên ngày tương lai độc lập) nhằm phản ánh đúng kịch bản triển khai mạng thực tế và loại trừ triệt để hiện tượng Data Leakage.
-- **Rút gọn đặc trưng (Feature Pruning):** Tối ưu hóa mô hình từ 15 đặc trưng xuống **Top 8 đặc trưng cốt lõi**, cho phép mô hình Decision Tree đạt **97.50% Accuracy** với dung lượng chỉ **~319 KB**, sẵn sàng nạp trực tiếp vào bộ nhớ RAM của các thiết bị Edge Router (OpenWrt, Raspberry Pi).
-- **Ứng dụng thực tế:** Hệ thống web dashboard **IoT Sentinel Guard** (Flask + JavaScript + Chart.js) hỗ trợ kiểm kê thiết bị và phân loại lưu lượng thời gian thực.
+- **Tuning và rút gọn đặc trưng:** Chọn Top 8 trên ngày validation 25, đạt **97.88% Accuracy / 80.33% Macro F1**; trên ngày test độc lập 26, Decision Tree Top 8 đạt **97.54% / 76.84%**. Tệp mô hình hiện tại có dung lượng **233.6 KB**; độ trễ trên router đích chưa được đo.
+- **Ứng dụng:** Dashboard **IoT Sentinel Guard** (Flask + JavaScript + Chart.js) mô phỏng kiểm kê và phân loại các mẫu lưu lượng từ tập test.
 
 ---
 
 ## 📊 Tóm tắt kết quả thực nghiệm (Benchmark Summary)
 
-### 1. So sánh các mô hình Machine Learning (Full 15 Features)
+### 1. Benchmark ban đầu: các mô hình Machine Learning (Full 15 Features)
 | Mô hình | Accuracy | Macro F1 | Weighted F1 | Training Time | Model Size |
 | :--- | :---: | :---: | :---: | :---: | :---: |
 | **Random Forest** ⭐ | **97.87%** | 79.55% | **97.89%** | 4.06s | 62.0 MB |
@@ -26,14 +26,27 @@ Dự án tập trung vào bài toán **nhận diện và phân loại thiết b�
 | **Logistic Regression** | 87.06% | 51.03% | 85.73% | 44.73s | 3.7 KB |
 | **Dummy (Majority)** | 16.45% | 1.57% | 4.65% | 0.08s | 0.9 KB |
 
-### 2. Rút gọn đặc trưng cho Edge Computing (Feature Pruning)
-| Bộ đặc trưng | Số lượng | Random Forest Acc | Random Forest F1 | Decision Tree Acc | Decision Tree F1 | Thời gian huấn luyện (DT) |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Full 15 Features** | 15 | 97.86% | 79.51% | 97.53% | 76.11% | 1.23s |
-| **Top 8 Features** 🚀 | **8** | **97.66%** | **76.62%** | **97.50%** | **75.53%** | **0.49s** |
-| **Top 5 Features** | 5 | 97.59% | 78.44% | 97.24% | 74.51% | 0.41s |
+### 2. Tuning và rút gọn đặc trưng (kết quả validation ngày 16-09-25)
+Bảng dưới lấy từ [reports/feature_pruning_validation_results.csv](reports/feature_pruning_validation_results.csv). Mô hình được fit trên ngày 23–24; ngày 25 dùng để chọn cấu hình và số đặc trưng.
 
-*Top 8 đặc trưng chọn lọc:* `size_max`, `size_mean`, `size_std`, `size_min`, `byte_count`, `byte_rate`, `has_http_https`, `pkt_rate`.
+| Bộ đặc trưng | Số lượng | RF Acc | RF Macro F1 | DT Acc | DT Macro F1 | Thời gian fit DT |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| Full 15 | 15 | 97.74% | 82.20% | 97.60% | 71.15% | 0.389s |
+| **Top 8** 🚀 | **8** | **98.07%** | **83.23%** | **97.88%** | **80.33%** | **0.156s** |
+| Top 5 | 5 | 96.83% | 81.31% | 96.63% | 79.24% | 0.169s |
+
+Top 8 hiện tại: `size_min`, `size_max`, `size_mean`, `has_http_https`, `size_std`, `udp_ratio`, `tcp_ratio`, `byte_count`.
+
+### 3. Kết quả cuối trên ngày test độc lập 16-09-26
+Nguồn: [reports/hyperparameter_tuning_final_test_results.csv](reports/hyperparameter_tuning_final_test_results.csv).
+
+| Mô hình đã tuning | Accuracy | Macro F1 |
+| :--- | :---: | :---: |
+| Random Forest Full 15 | 97.80% | 78.87% |
+| Decision Tree Full 15 | 97.55% | 76.93% |
+| **Decision Tree Top 8 (Edge)** | **97.54%** | **76.84%** |
+
+Artifact Top 8 hiện tại là **233.6 KB** (`models/edge_decision_tree_top8.joblib`). Bảng benchmark 7 mô hình phía trên là kết quả Full 15 ban đầu, trước đợt tuning này. Độ trễ 0.36 µs trong benchmark ban đầu thuộc Decision Tree Full 15 và môi trường đo cũ; chưa có phép đo trên router cho artifact Top 8 mới.
 
 ---
 
@@ -57,12 +70,14 @@ Dự án tập trung vào bài toán **nhận diện và phân loại thiết b�
 │   ├── label_encoder.joblib             # Bộ mã hóa nhãn thiết bị (21 classes)
 │   └── category_encoder.joblib          # Bộ mã hóa danh mục nhóm thiết bị (8 classes)
 ├── models/                              # Các mô hình đã huấn luyện (.joblib)
-│   ├── edge_decision_tree_top8.joblib   # Mô hình siêu nhẹ (~319 KB) cho Edge Router
+│   ├── edge_decision_tree_top8.joblib   # Artifact Top 8 hiện tại (233.6 KB); latency router chưa đo
 │   ├── best_model.joblib                # Mô hình tốt nhất (XGBoost / Random Forest)
 │   └── ...
 ├── reports/                             # Biểu đồ đánh giá & kết quả benchmark
 │   ├── benchmark_results.csv            # Bảng so sánh chỉ số các mô hình
-│   ├── feature_pruning_results.csv      # Bảng kết quả thực nghiệm rút gọn đặc trưng
+│   ├── feature_pruning_results.csv      # Kết quả pruning ban đầu (lưu để đối chiếu)
+│   ├── feature_pruning_validation_results.csv # Kết quả pruning trên validation ngày 25
+│   ├── hyperparameter_tuning_final_test_results.csv # Kết quả cuối trên test ngày 26
 │   └── figures/                         # Thư mục biểu đồ trực quan hóa
 │       ├── confusion_matrix_best.png    # Ma trận nhầm lẫn
 │       ├── feature_importance.png       # Biểu đồ tầm quan trọng đặc trưng

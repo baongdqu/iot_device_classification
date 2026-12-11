@@ -10,11 +10,11 @@
 ## 📌 1. Tổng quan: Mô hình đã đạt chuẩn xuất sắc như thế nào?
 
 Dưới góc độ yêu cầu học thuật của môn học **NT120**, mô hình huấn luyện đã đạt chất lượng **vượt mức kỳ vọng** với các điểm nhấn cốt lõi:
-1. **Độ chính xác cao trên dữ liệu tương lai độc lập:** Đạt **97.87% Accuracy** và **79.74% Macro F1** trên tập Test của ngày kế tiếp (`16-09-26`), hoàn toàn không bị rò rỉ dữ liệu chuỗi thời gian (Zero Data Leakage).
+1. **Đánh giá theo thời gian:** Benchmark Full 15 ban đầu ghi nhận Random Forest đạt **97.87% Accuracy / 79.55% Macro F1**. Sau tuning, kết quả trên test ngày `16-09-26` là Random Forest **97.80% / 78.87%**, Decision Tree Full 15 **97.55% / 76.93%**, và Decision Tree Top 8 **97.54% / 76.84%**. Đây là các lần chạy và cấu hình khác nhau, cần giữ đúng nhãn khi trích dẫn.
 2. **Phương pháp luận vững chắc:** Triển khai **Time-based Split** thay vì Random Split, phản ánh đúng kịch bản triển khai mạng Smart Home thực tế.
 3. **Chiến lược triển khai kép (Dual-Deployment Strategy):**
-   - **Ultra-Edge Mode (Decision Tree Top 8 features):** Dung lượng **319 KB**, độ trễ **0.36 µs/mẫu**, Accuracy **97.50%**, sẵn sàng nhúng trực tiếp vào bộ nhớ RAM của Router (OpenWrt, Raspberry Pi).
-   - **Centralized Server Mode (Random Forest / XGBoost):** Accuracy **97.87%**, Macro F1 **79.74%**, phân bố xác suất mượt mà phục vụ kiểm định an toàn mạng.
+   - **Edge candidate (Decision Tree Top 8):** artifact hiện tại **233.6 KB**, test ngày 26 đạt **97.54% Accuracy / 76.84% Macro F1**. Chưa đo độ trễ trên phần cứng router, nên chưa kết luận line-rate.
+   - **Server benchmark:** RF/XGBoost Full 15 ở lần chạy ban đầu đạt khoảng **97.8% Accuracy / 79.5–79.7% Macro F1**. Sau tuning, RF trên test đạt **97.80% / 78.87%**; calibration cũ dưới đây không áp dụng cho model mới.
 4. **Hệ thống đánh giá toàn diện:** Xây dựng đầy đủ 2 mô hình cơ sở (Floor Baseline + Linear Baseline) và 5 mô hình ML đại diện, đo đạc cả chỉ số học thuật lẫn chỉ số tài nguyên mạng (Throughput, Inference Latency, Model Size).
 
 ---
@@ -59,15 +59,7 @@ Trong công thức trích xuất đặc trưng của cửa sổ 10 giây:
 $$\text{pkt\_rate} = \frac{\text{pkt\_count}}{10} \implies r(\text{pkt\_count}, \text{pkt\_rate}) = 1.000$$
 $$\text{byte\_rate} = \frac{\text{byte\_count}}{10} \implies r(\text{byte\_count}, \text{byte\_rate}) = 1.000$$
 
-- Trong bộ **Top 8 đặc trưng rút gọn ban đầu**:
-  `size_max`, `size_mean`, `size_std`, `size_min`, **`byte_count`**, **`byte_rate`**, `has_http_https`, `pkt_rate`.
-  $\rightarrow$ Giữ cả `byte_count` lẫn `byte_rate` làm lãng phí 1 vị trí đặc trưng quý giá trên Router.
-- **Thực nghiệm kiểm chứng:**
-  - Giữ nguyên Top 8 cũ (chứa cả 2): Accuracy = **97.50%**, Macro F1 = **75.53%**.
-  - Thay `byte_count` bằng `out_ratio` (tỷ lệ gói tin gửi đi Outbound / Total): Accuracy = **97.26%**, Macro F1 = **76.76%** (**Tăng +1.23% F1!**).
-  - *Lý do:* `out_ratio` cung cấp thông tin trực giao về hướng luồng gói tin (Camera chủ yếu gửi đi, Loa chủ yếu nhận stream về).
-
----
+Top 8 sau lần fit feature importance trên ngày 23–24 hiện chỉ giữ `byte_count`, không giữ `byte_rate`; danh sách đầy đủ là `size_min`, `size_max`, `size_mean`, `has_http_https`, `size_std`, `udp_ratio`, `tcp_ratio`, `byte_count`. Do đó, mô hình hiện tại không dùng đồng thời hai đặc trưng byte có quan hệ tuyến tính hoàn hảo. Không dùng kết quả thử `out_ratio` của lần phân tích cũ làm kết luận cho artifact mới; nếu muốn chọn đặc trưng đó, cần chạy lại validation theo cùng quy trình và chỉ đánh giá test sau khi khóa lựa chọn.
 
 ### 2.4 Sự nhầm lẫn giữa các thiết bị cùng hệ sinh thái (Ecosystem Confusion)
 Qua ma trận nhầm lẫn (Confusion Matrix), hai thiết bị bị mô hình dự đoán nhầm lẫn qua lại nhiều nhất là:
@@ -85,9 +77,9 @@ Qua ma trận nhầm lẫn (Confusion Matrix), hai thiết bị bị mô hình d
 ### 2.5 Hiệu chuẩn xác suất tin cậy trong Cảnh báo Thiết bị lạ (Confidence Calibration)
 Trong ứng dụng thực tế [application/app.py](file:///c:/Users/s3cr3t/My%20Drive%20%28baongdqu@gmail.com%29/zzz%20k%E1%BB%B9%20n%C4%83ng%20tech%20-%20ai%20%28separator%29/%28%20project%20%29%20machine%20learning%20%C4%91%E1%BB%93%20%C3%A1n%20m%C3%B4n%20nh%E1%BA%ADp%20m%C3%B4n%20ai%20classify%20iot/application/app.py), hệ thống kích hoạt cảnh báo **🚨 Thiết bị Lạ (Rogue Device)** nếu điểm tin cậy `Confidence < 60%`.
 
-Thực nghiệm đo đạc phân bố xác suất trên 52,509 mẫu tập Test cho thấy sự khác biệt rõ rệt giữa hai mô hình:
+Bảng dưới là phép đo lịch sử trên 52,509 mẫu test của các model Full 15 ban đầu. Nó so sánh confidence ở mẫu đúng/sai trong các lớp đã biết; chưa kiểm chứng thiết bị hoàn toàn ngoài tập huấn luyện và không đại diện cho Decision Tree Top 8 đã tuning:
 
-| Tiêu chí đo đạc | Random Forest (Server Mode) | Decision Tree (Edge Mode) |
+| Tiêu chí đo đạc | Random Forest Full 15, benchmark ban đầu | Decision Tree Full 15, benchmark ban đầu |
 | :--- | :---: | :---: |
 | **Độ tin cậy TB khi đoán ĐÚNG** | **98.20%** | **98.63%** |
 | **Độ tin cậy TB khi đoán SAI** | **56.60%** (Tụt mạnh) 📉 | **66.59%** (Vẫn khá cao) |
@@ -95,23 +87,20 @@ Thực nghiệm đo đạc phân bố xác suất trên 52,509 mẫu tập Test 
 | **Tỷ lệ mẫu BỊ BÁO OAN khi đoán đúng (< 60%)** | **1.47%** (Cực thấp, an tâm) | **2.85%** |
 | **Tỷ lệ dự đoán có xác suất tuyệt đối 100%** | 31.40% (Mượt mà) | **68.22%** (Bị tự tin thái quá) ⚠️ |
 
-> 💡 **Kết luận:** **Random Forest xuất sắc hơn hẳn trong việc phát hiện thiết bị lạ** nhờ xác suất được hiệu chuẩn mượt mà từ 100 cây quyết định độc lập. Trong khi đó, Decision Tree đơn lẻ có xu hướng "tự tin thái quá" (Overconfident), hơn 68% mẫu gán nhãn với xác suất 100%, khiến việc đặt ngưỡng cảnh báo bị giảm độ nhạy.
+> 💡 **Kết luận trong phạm vi benchmark cũ:** Random Forest Full 15 có confidence trung bình thấp hơn trên các mẫu dự đoán sai; Decision Tree Full 15 thường cho confidence cao hơn. Đây chỉ là phép so sánh lỗi phân loại trên lớp đã biết, không chứng minh phát hiện được thiết bị chưa từng thấy. Các số này chưa được tính lại cho Top 8 đã tuning.
 
 ---
 
 ## ⚖️ 3. Bảng So sánh Đánh đổi Kỹ thuật (Engineering Trade-off Matrix)
 
-| Tiêu chí | Decision Tree (Edge Router) | Random Forest / XGBoost (Server) |
-| :--- | :---: | :---: |
-| **Tốc độ suy diễn (Latency)** | **0.36 µs / mẫu** (Nhanh gấp 27–69 lần) ⚡ | 9.63 µs – 24.83 µs / mẫu |
-| **Thông lượng xử lý** | **~2,770,000 mẫu/giây** (Tốc độ đường truyền) 🚀 | ~40,000 – 103,000 mẫu/giây |
-| **Dung lượng mô hình** | **319 KB** (Nạp gọn vào RAM) 💾 | 4.5 MB – 62.0 MB |
-| **Mức tiêu thụ CPU/RAM** | Cực thấp (Chạy được trên OpenWrt MIPS 500MHz) | Đòi hỏi x86 Server / Cloud VM |
-| **Triển khai nhúng** | Dễ dàng biên dịch thành tập luật C/eBPF | Phải cài Python runtime / C++ XGBoost |
-| **Độ nhạy phát hiện bất thường** | Trung bình (Xác suất rời rạc) | **Rất cao** (Xác suất mượt mà, tin cậy) |
-| **Khả năng chống Overfitting** | Thấp (High Variance nếu mạng đổi mẫu gói) | **Rất cao** (Low Variance nhờ Bagging/Boosting) |
+| Mô hình / lần chạy | Đặc trưng | Accuracy test | Macro F1 test | Dung lượng | Độ trễ |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| Decision Tree Full 15, benchmark ban đầu | 15 | 97.53% | 76.11% | 294 KB | 0.36 µs/mẫu trên môi trường đo ban đầu |
+| **Decision Tree Top 8, đã tuning** | **8** | **97.54%** | **76.84%** | **233.6 KB** | **Chưa đo trên router đích** |
+| Random Forest, đã tuning | 15 | 97.80% | 78.87% | — | — |
+| XGBoost, benchmark ban đầu | 15 | 97.80% | 79.74% | 4.5 MB | 24.83 µs/mẫu trên môi trường đo ban đầu |
 
----
+Số 0.36 µs và thông lượng suy ra trong tài liệu benchmark ban đầu thuộc Decision Tree Full 15 và máy đo khi đó. Không suy rộng số này sang Top 8 hoặc phần cứng router. Dashboard hiện báo thời gian dự đoán đo được trong phiên mô phỏng trên máy chủ đang chạy ứng dụng.
 
 ## 🎤 4. Kịch bản Trả lời Phản biện Xuất sắc trước Hội đồng Giảng viên
 
@@ -120,8 +109,8 @@ Khi thầy cô đặt câu hỏi kiểm tra độ hiểu sâu, bạn có thể �
 ### ❓ Câu 1: "Tại sao Accuracy của nhóm đạt tới gần 98%, nhưng Macro F1 chỉ đạt xấp xỉ 79.5%?"
 > **Trả lời:**  
 > *"Dạ thưa Thầy/Cô, nguyên nhân xuất phát từ bản chất **mất cân bằng dữ liệu tự nhiên** trong mạng Smart Home:  
-> - Bốn dòng thiết bị truyền dữ liệu streaming liên tục như Dropcam, Smart Things, Baby Monitor và Amazon Echo chiếm hơn 62% tổng số mẫu. Mô hình học rất tốt các lớp này với F1-score từ 98% đến 99.9%, giúp **Accuracy tổng thể đạt tới 97.87%**.  
-> - Tuy nhiên, các thiết bị cá nhân hoặc cảm biến ngủ sâu như iPhone chỉ có 14 mẫu train (0.008% dữ liệu) dẫn đến Recall lớp iPhone chỉ đạt 3.8% và F1 đạt 7.4%.  
+> - Bốn dòng thiết bị truyền dữ liệu streaming liên tục như Dropcam, Smart Things, Baby Monitor và Amazon Echo chiếm hơn 62% tổng số mẫu. Trong benchmark Full 15 ban đầu, điều này giúp Random Forest đạt **97.87% Accuracy** dù Macro F1 thấp hơn.  
+> - Tuy nhiên, các thiết bị cá nhân hoặc cảm biến ngủ sâu như iPhone chỉ có 14 mẫu train (0.008% dữ liệu) dẫn đến Recall lớp iPhone chỉ đạt 3.8% và F1 đạt 7.4% trong báo cáo phân loại của lần chạy benchmark ban đầu.  
 > - Vì **Macro F1** tính trung bình cộng bình đẳng giữa tất cả các lớp (coi lớp 14 mẫu ngang hàng lớp 25,000 mẫu), nên điểm Macro F1 bị kéo tụt xuống 79.5%. Nhóm chủ động sử dụng Macro F1 thay vì chỉ nhìn vào Accuracy để đánh giá trung thực nhất năng lực nhận diện của mô hình đối với các thiết bị ít phát sinh gói tin."*
 
 ---
@@ -136,24 +125,18 @@ Khi thầy cô đặt câu hỏi kiểm tra độ hiểu sâu, bạn có thể �
 
 ### ❓ Câu 3: "Hệ thống làm thế nào để phát hiện được Thiết bị lạ (Rogue / Unknown Device) khi mô hình phân loại được huấn luyện theo giả định thế giới đóng (Closed-world assumption)?"
 > **Trả lời:**  
-> *"Dạ thưa Thầy/Cô, nhóm kết hợp cơ chế **Ngưỡng xác suất tin cậy (Confidence Thresholding)**:  
-> - Thực nghiệm đo đạc cho thấy mô hình Random Forest có độ hiệu chuẩn xác suất rất tốt: Khi gặp thiết bị đã biết, độ tin cậy trung bình đạt **98.20%**. Nhưng khi gặp gói tin bất thường hoặc thiết bị ngoài danh mục huấn luyện, độ tin cậy tụt dốc xuống **56.60%**.  
-> - Bằng cách đặt ngưỡng cảnh báo an toàn tại **60%**, hệ thống Dashboard tự động bắt được **63.90% các trường hợp bất thường**, trong khi tỷ lệ báo oan trên thiết bị hợp lệ chỉ có **1.47%**."*
+> *"Dashboard hiện dùng confidence threshold để đánh dấu các dự đoán có confidence thấp. Phép đo cũ trên Random Forest Full 15 cho thấy 63.90% mẫu dự đoán sai có confidence dưới 60%, trong khi 1.47% mẫu dự đoán đúng bị báo dưới ngưỡng. Đây là đánh giá trên lỗi của các lớp đã biết trong tập test; nhóm chưa thử nghiệm với thiết bị ngoài danh mục huấn luyện nên chưa thể khẳng định khả năng phát hiện unknown device. Các tỷ lệ cũ cũng chưa được đo lại cho model Top 8 đã tuning."*
 
 ---
 
 ### ❓ Câu 4: "Nếu phải triển khai trực tiếp trên Router mạng gia đình (OpenWrt / DD-WRT), nhóm sẽ chọn mô hình nào và tại sao?"
 > **Trả lời:**  
-> *"Dạ thưa Thầy/Cô, nhóm đề xuất **Chiến lược triển khai kép (Dual-Deployment)**:  
-> - **Tại Router Gateway:** Nhóm chọn mô hình **Decision Tree rút gọn Top 8 đặc trưng**. Mô hình chỉ chiếm **319 KB bộ nhớ**, có thể dịch trực tiếp thành các câu lệnh `if-else` trong mã nguồn C hoặc nhân eBPF của Linux. Tốc độ suy diễn đạt **0.36 microsecond/mẫu** (tương đương 2.77 triệu mẫu/giây), hoàn toàn xử lý được ở tốc độ dây cáp mạng (Line-rate speed) mà không gây nghẽn băng thông hay tràn RAM Router 128MB.  
-> - **Tại Server quản trị:** Lưu lượng tổng hợp sẽ được đưa về máy chủ trung tâm để chạy **Random Forest / XGBoost**, phục vụ phân tích chuyên sâu và kích hoạt cảnh báo thiết bị lạ với độ chuẩn xác tối đa."*
-
----
+> *"Nhóm chọn Decision Tree Top 8 làm ứng viên triển khai ở biên vì artifact hiện tại chỉ 233.6 KB và đạt 97.54% Accuracy / 76.84% Macro F1 trên ngày test độc lập. Tuy nhiên, nhóm chưa đo trên router OpenWrt/DD-WRT thật, nên chưa thể khẳng định độ trễ, tốc độ line-rate hay mức dùng RAM/CPU trên thiết bị đích. Số 0.36 µs/mẫu trong benchmark cũ thuộc Decision Tree Full 15 và môi trường đo cũ."*
 
 ## 🚀 5. Đề xuất Hướng Phát triển trong Tương lai (Future Enhancements)
 
 1. **Khắc phục Class Imbalance:** Áp dụng kỹ thuật sinh mẫu nhân tạo chuyên dụng cho chuỗi thời gian (**Time-series GAN** hoặc **SMOTE**) trên các thiết bị ít gói tin như `IPhone`, `NEST Smoke alarm`.
-2. **Khử Đa cộng tuyến:** Loại bỏ hoàn toàn đặc trưng trùng lặp `byte_count` và thay thế bằng `out_ratio` để tăng thêm +1.23% Macro F1 cho mô hình Router.
+2. **Kiểm chứng trên phần cứng Edge:** Đo độ trễ, RAM và CPU của artifact Top 8 hiện tại trên router mục tiêu; mọi thay đổi như thay `byte_count` bằng `out_ratio` cần được đánh giá lại trên validation trước khi khóa mô hình.
 3. **Phân loại Phân cấp (Hierarchical Classification):**
    - *Tầng 1:* Phân loại thiết bị vào 8 nhóm chức năng chính (Camera, Smart Plug, Audio, Sensor...) $\rightarrow$ Giảm tải không gian bài toán.
    - *Tầng 2:* Phân loại chính danh model thiết bị trong từng nhóm chức năng cụ thể.
