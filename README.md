@@ -22,7 +22,7 @@ Dự án tập trung vào bài toán **nhận diện và phân loại thiết b�
 | **XGBoost** 🏆 | 97.80% | **79.74%** | 97.83% | 29.38s | 4.5 MB |
 | **Decision Tree** | 97.53% | 76.11% | 97.65% | 0.84s | 294 KB |
 | **MLP Neural Net** | 97.06% | 73.97% | 97.21% | 116.45s | 289 KB |
-| **k-NN (k=5)** | 96.46% | 68.07% | 96.58% | 0.46s | 7.9 MB |
+| **k-NN (k=5, full data)** | 83.02% | 68.98% | 84.44% | 1.49s | 7.9 MB |
 | **Logistic Regression** | 87.06% | 51.03% | 85.73% | 44.73s | 3.7 KB |
 | **Dummy (Majority)** | 16.45% | 1.57% | 4.65% | 0.08s | 0.9 KB |
 
@@ -46,7 +46,14 @@ Nguồn: [reports/hyperparameter_tuning_final_test_results.csv](reports/hyperpar
 | Decision Tree Full 15 | 97.55% | 76.93% |
 | **Decision Tree Top 8 (Edge)** | **97.54%** | **76.84%** |
 
-Artifact Top 8 hiện tại là **233.6 KB** (`models/edge_decision_tree_top8.joblib`). Bảng benchmark 7 mô hình phía trên là kết quả Full 15 ban đầu, trước đợt tuning này. Độ trễ 0.36 µs trong benchmark ban đầu thuộc Decision Tree Full 15 và môi trường đo cũ; chưa có phép đo trên router cho artifact Top 8 mới.
+Artifact Top 8 hiện tại là **233.6 KB** (`models/edge_decision_tree_top8.joblib`). Benchmark CPU (warm-up 5 lượt, lặp 30 lần trên 52,509 mẫu test): trung bình **0.2962 µs/mẫu** (median `0.2982 µs`, p95 `0.3251 µs`, thông lượng ~3.38 triệu mẫu/giây), nhanh hơn Decision Tree Full 15 (`0.3324 µs/mẫu`). Lưu ý: đây là phép đo trên CPU máy host, **chưa đo trên router đích (OpenWrt / Raspberry Pi)**.
+
+### 4. Thực nghiệm xử lý mất cân bằng lớp & phân loại cấp Category
+Nguồn: [reports/imbalance_experiment_results.csv](reports/imbalance_experiment_results.csv) và [reports/imbalance_per_class_comparison.csv](reports/imbalance_per_class_comparison.csv).
+
+- **`class_weight="balanced"` / `sample_weight`:** Nâng mạnh F1 của lớp hiếm `IPhone` (DT: `7.41% → 19.51%`, RF: `7.41% → 13.79%`, XGB: `20.69% → 24.24%`) và `Belkin Wemo switch` (RF: `75.18% → 81.32%`, XGB: `76.00% → 81.83%`), đồng thời tăng Balanced Acc cho DT (`86.56% → 87.09%`) và XGB (`88.35% → 89.05%`); tuy nhiên Macro F1 tổng thể giảm nhẹ do tăng dự đoán nhầm vào lớp rất ít mẫu.
+- **Phân loại theo 8 nhóm Category (Random Forest):** Đạt **98.05% Accuracy**, **90.80% Balanced Accuracy** và **91.32% Macro F1**.
+- **KNN full-dataset (`160,582` train / `52,509` test):** Đạt `83.02% Accuracy` (Macro F1 `68.98%`, Balanced Acc `77.86%`) — thấp hơn nhiều so với tập con 30k/10k trước đó vì hiện tượng trùng vector khoảng cách (tie-breaking) khiến `Withings Smart Baby Monitor` bị nhầm sang `Samsung Galaxy Tab` (Recall = `0.19`).
 
 ---
 

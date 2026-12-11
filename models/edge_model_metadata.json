@@ -27,6 +27,14 @@
     "test_accuracy": 97.54,
     "test_macro_f1": 76.84,
     "file_size_kb": 233.6416015625,
+    "cpu_benchmark": {
+        "note": "Host CPU batch benchmark (warm-up 5 runs, 30 repeats on 52,509 test samples). Not measured on target OpenWrt/Raspberry Pi router hardware.",
+        "mean_us_per_sample": 0.2962,
+        "median_us_per_sample": 0.2982,
+        "p95_us_per_sample": 0.3251,
+        "throughput_samples_per_sec": 3376097,
+        "dt_full15_mean_us_per_sample": 0.3324
+    },
     "best_params": {
         "min_samples_split": 20,
         "min_samples_leaf": 1,

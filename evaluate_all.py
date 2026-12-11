@@ -136,8 +136,9 @@ def get_models(n_classes):
 
         # 6. K-Nearest Neighbors (Instance-based)
         "KNN (k=5)": KNeighborsClassifier(
-            n_neighbors=5, 
-            metric="euclidean", 
+            n_neighbors=5,
+            metric="euclidean",
+            algorithm="kd_tree",
             n_jobs=-1
         ),
 
@@ -157,17 +158,9 @@ def evaluate_model(name, model, X_train, y_train, X_test, y_test, n_classes):
     """Huấn luyện và đo đạc toàn diện chỉ số cho một mô hình"""
     print(f"\n[{name}] Bắt đầu huấn luyện...")
     
-    # Đối với KNN, vì tập train 160k x test 52k = 8.3 tỷ phép tính khoảng cách (rất lâu),
-    # ta lấy mẫu ngẫu nhiên đại diện 30k train và 10k test để đo lường nhanh và chính xác
-    if "KNN" in name:
-        np.random.seed(RANDOM_STATE)
-        idx_tr = np.random.choice(len(X_train), size=min(30000, len(X_train)), replace=False)
-        idx_te = np.random.choice(len(X_test), size=min(10000, len(X_test)), replace=False)
-        cur_X_train, cur_y_train = X_train[idx_tr], y_train[idx_tr]
-        cur_X_test, cur_y_test = X_test[idx_te], y_test[idx_te]
-    else:
-        cur_X_train, cur_y_train = X_train, y_train
-        cur_X_test, cur_y_test = X_test, y_test
+    # Chạy đồng nhất toàn bộ 7 mô hình trên cùng tập Train/Test đầy đủ (không lấy tập con riêng cho KNN)
+    cur_X_train, cur_y_train = X_train, y_train
+    cur_X_test, cur_y_test = X_test, y_test
 
     t0 = time.time()
     model.fit(cur_X_train, cur_y_train)
