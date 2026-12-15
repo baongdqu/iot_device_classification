@@ -69,5 +69,5 @@ Xây dựng ứng dụng **IoT Smart Inventory & Traffic Monitor Dashboard** (b�
 | Giai đoạn | Trọng tâm | Trạng thái | Sản phẩm chính |
 | :---: | :--- | :---: | :--- |
 | **Giai đoạn 1** | **Xác định bài toán & Tiền xử lý dữ liệu** | ✅ **ĐÃ XONG** | `preprocess.py`, `train.csv` (160k dòng), `test.csv` (52k dòng), Time-based Split, `scaler.joblib`. |
-| **Giai đoạn 2** | **Huấn luyện, Đánh giá & So sánh mô hình** | ⏳ **SẴN SÀNG** | `evaluate_all.py`, 2 Baselines + 5 ML Models, Benchmark table, Confusion Matrix, Feature Importance. |
-| **Giai đoạn 3** | **Tối ưu hóa, Ứng dụng Demo & Báo cáo** | 📋 **KẾ HOẠCH** | Web Dashboard kiểm kê trong `application/`, Hoàn thiện Notebook NT120, Slide báo cáo. |
+| **Giai đoạn 2** | **Huấn luyện, Đánh giá & So sánh mô hình** | ✅ **ĐÃ XONG** | `evaluate_all.py`, 2 Baselines + 5 ML Models (full-dataset KNN), Benchmark table, Confusion Matrix, Feature Importance. |
+| **Giai đoạn 3** | **Tối ưu hóa, Ứng dụng Demo & Báo cáo** | ✅ **ĐÃ XONG** | Top 8 Edge (`233.6 KB`, `0.2962 µs` CPU host), Imbalance & 8 Category (`91.32%` Macro F1), Web Dashboard `application/`, Notebook NT120 & Slide `slides/index.html`. |

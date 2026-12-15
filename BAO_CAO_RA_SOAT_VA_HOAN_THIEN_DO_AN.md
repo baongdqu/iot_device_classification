@@ -14,7 +14,7 @@
 - **Tính khả thi thực tế:** Nhận diện thiết bị dựa trên đặc trưng gói tin theo hướng **Payload-agnostic**, bảo toàn quyền riêng tư người dùng và hoạt động tốt ngay cả khi dữ liệu bị mã hóa (TLS/HTTPS).
 - **Phương pháp luận vững chắc:** Triển khai **Time-based Split** (Train: 23-25/09 với 160,582 mẫu; Test: 26/09 với 52,509 mẫu) triệt tiêu hoàn toàn rủi ro rò rỉ dữ liệu (Zero Data Leakage).
 - **Chiến lược triển khai kép (Dual-Deployment Strategy):**
-  - **Decision Tree Top 8 sau tuning:** artifact hiện tại **233.6 KB**, kết quả test ngày 16-09-26 là **97.54% Accuracy / 76.84% Macro F1**; độ trễ trên router đích chưa được đo.
+  - **Decision Tree Top 8 sau tuning:** artifact hiện tại **233.6 KB**, kết quả test ngày 16-09-26 là **97.54% Accuracy / 76.84% Macro F1**; benchmark CPU máy host đạt **0.2962 µs/mẫu** (~3.38 triệu mẫu/giây), độ trễ trên router vật lý đích (OpenWrt / Raspberry Pi) chưa được đo.
   - **Server Centralized:** Mô hình Ensemble (Random Forest & XGBoost) đạt độ chính xác cao nhất (**97.87% Accuracy**, **79.74% Macro F1**).
 - **Ứng dụng thực tế hoàn chỉnh:** Web Dashboard **IoT Sentinel Guard** (Flask + Chart.js) hỗ trợ kiểm kê thiết bị tự động và cảnh báo thiết bị lạ (*Rogue Device Detection*).
 
@@ -32,7 +32,7 @@
 | **6** | **Thực nghiệm & Đánh giá kết quả** | ✅ Hoàn thiện | `evaluate_all.py`: Đánh giá 6 chỉ số (Acc, Bal Acc, Precision, Recall, F1, Latency) |
 | **7** | **Phân tích và Thảo luận** | ✅ Hoàn thiện | `GIAI_DOAN_2...md`: Ma trận nhầm lẫn, Feature Importance, Trade-off Edge vs Server |
 | **8** | **Kết luận & Hướng phát triển** | ✅ Hoàn thiện | `GIAI_DOAN_3...md`: Bàn luận về Traffic Padding, QUIC/HTTP3, Dual-Deployment |
-| **9** | **Đóng góp của thành viên** | ✅ Hoàn thiện | Cập nhật đầy đủ 3 thành viên chính thức theo danh sách lớp STT 22 |
+| **9** | **Đóng góp của thành viên** | ✅ Hoàn thiện | Cập nhật đầy đủ 2 thành viên chính thức theo danh sách lớp STT 22 (`23520119`, `24520613`) |
 | **10**| **Tài liệu tham khảo** | ✅ Hoàn thiện | Đầy đủ bài báo gốc UNSW (IEEE TMC 2018), scikit-learn, XGBoost |
 | **11**| **Phụ lục: Ứng dụng thực tế** | ✅ Hoàn thiện | `application/` (Flask API + Dark Mode Dashboard + Chart.js) |
 | **12**| **Checklist tự đánh giá trước nộp** | ✅ Đạt 100% | Đáp ứng toàn bộ các tiêu chí chấm điểm khắt khe của môn học |
@@ -58,7 +58,7 @@
 - Cell kết quả pruning cũ được chuyển sang đọc các CSV kết quả hiện tại; output cũ được xóa để tránh trình bày nhầm số liệu.
 
 ### 4. Trạng thái kiểm tra dashboard
-- Báo cáo kiểm thử endpoint HTTP 200 ghi trong lần rà soát trước là kết quả lịch sử. Sau khi thay artifact Top 8 mới, cần mở dashboard và chạy một lượt mô phỏng để xác nhận tích hợp hiện tại; lượt kiểm tra đó chưa được thực hiện trong lần cập nhật tài liệu này.
+- Đã kiểm thử lại Flask API (`GET /`, `GET /api/models`, `POST /api/simulate`) sau khi tích hợp artifact Top 8 mới (`233.6 KB`): cả 4 mô hình (`edge_top8`, `decision_tree`, `random_forest`, `xgboost`) đều trả HTTP 200, chạy suy diễn và phát hiện thiết bị lạ bình thường.
 
 ## 4. Các Lưu Ý Trọng Tâm Cần Thực Hiện Trước Khi Nộp Bài
 
