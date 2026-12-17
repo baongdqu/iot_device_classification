@@ -56,7 +56,7 @@ Xây dựng ứng dụng **IoT Smart Inventory & Traffic Monitor Dashboard** (b�
    - Đảm bảo notebook chạy từ đầu đến cuối qua `Restart & Run All` mà không có lỗi.
 2. **Đối chiếu Checklist tự đánh giá (Mục 12 của đề cương):**
    - [x] Có baseline rõ ràng (DummyClassifier + Logistic Regression).
-   - [x] Có chiến lược chia dữ liệu hợp lý không rò rỉ (Time-based Split).
+    - [x] Có test theo thời gian riêng (Time-based Split); lưu ý scaler đã fit trên ngày 23–25 nên validation ngày 25 chưa độc lập hoàn toàn ở bước tiền xử lý.
    - [x] Đánh giá đa chiều với F1-score và Confusion Matrix.
    - [x] Cố định random seed (SEED=42).
 3. **Chuẩn bị Dàn ý Slide Thuyết trình (Mục 13 của đề cương):**
@@ -70,4 +70,4 @@ Xây dựng ứng dụng **IoT Smart Inventory & Traffic Monitor Dashboard** (b�
 | :---: | :--- | :---: | :--- |
 | **Giai đoạn 1** | **Xác định bài toán & Tiền xử lý dữ liệu** | ✅ **ĐÃ XONG** | `preprocess.py`, `train.csv` (160k dòng), `test.csv` (52k dòng), Time-based Split, `scaler.joblib`. |
 | **Giai đoạn 2** | **Huấn luyện, Đánh giá & So sánh mô hình** | ✅ **ĐÃ XONG** | `evaluate_all.py`, 2 Baselines + 5 ML Models (full-dataset KNN), Benchmark table, Confusion Matrix, Feature Importance. |
-| **Giai đoạn 3** | **Tối ưu hóa, Ứng dụng Demo & Báo cáo** | ✅ **ĐÃ XONG** | Top 8 Edge (`233.6 KB`, `0.2962 µs` CPU host), Imbalance & 8 Category (`91.32%` Macro F1), Web Dashboard `application/`, Notebook NT120 & Slide `slides/index.html`. |
+| **Giai đoạn 3** | **Tối ưu hóa, Ứng dụng Demo & Báo cáo** | ✅ **ĐÃ XONG** | Top 8 Edge (test `96.03% Accuracy / 69.55% Macro F1`, `278.1 KiB`; latency artifact chưa đo lại), Imbalance & 8 Category (`91.32%` Macro F1), Web Dashboard `application/`, Notebook NT120 & Slide `slides/index.html`. |

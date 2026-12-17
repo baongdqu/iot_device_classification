@@ -6,17 +6,17 @@
 
 ---
 
-> **Cập nhật Macro F1:** mã nguồn hiện tính trên tập 21 nhãn cố định từ metadata. Các điểm Macro F1 trong báo cáo này là số liệu từ lần chạy cũ và cần được tạo lại trước khi trích dẫn theo chuẩn 21 lớp. Xem [ghi chú chuyển đổi metric](reports/MACRO_F1_21_CLASS_NOTE.md).
+> Các CSV hiện tại tính Macro F1 trên 21 nhãn cố định từ metadata. Những kết quả tuning và benchmark trong báo cáo này đã được đồng bộ theo CSV; phép đo confidence lịch sử chưa được tính lại cho artifact Edge hiện tại.
 
 ## 1. Tóm tắt Kết quả Rà soát (Executive Summary)
 
 Đồ án giải quyết trọn vẹn **Đề tài số #18** (*IoT Device Identification from Network Traffic*) theo danh mục đề tài gợi ý của giảng viên (`course/NT120_Suggested_Project_Topics.pdf`):
 - **Tính khả thi thực tế:** Nhận diện thiết bị dựa trên đặc trưng gói tin theo hướng **Payload-agnostic**, bảo toàn quyền riêng tư người dùng và hoạt động tốt ngay cả khi dữ liệu bị mã hóa (TLS/HTTPS).
-- **Phương pháp luận vững chắc:** Triển khai **Time-based Split** (Train: 23-25/09 với 160,582 mẫu; Test: 26/09 với 52,509 mẫu) triệt tiêu hoàn toàn rủi ro rò rỉ dữ liệu (Zero Data Leakage).
+- **Đánh giá theo thời gian:** Triển khai **Time-based Split** (Train: 23-25/09 với 160,582 mẫu; Test: 26/09 với 52,509 mẫu). Ngày test 26 được giữ riêng; scaler dùng cho tuning đã fit trên các ngày 23–25 nên validation ngày 25 chưa hoàn toàn độc lập ở bước tiền xử lý.
 - **Chiến lược triển khai kép (Dual-Deployment Strategy):**
-  - **Decision Tree Top 8 sau tuning:** artifact hiện tại **233.6 KB**, kết quả test ngày 16-09-26 là **97.54% Accuracy / 76.84% Macro F1**; benchmark CPU máy host đạt **0.2962 µs/mẫu** (~3.38 triệu mẫu/giây), độ trễ trên router vật lý đích (OpenWrt / Raspberry Pi) chưa được đo.
-  - **Server Centralized:** Mô hình Ensemble (Random Forest & XGBoost) đạt độ chính xác cao nhất (**97.87% Accuracy**, **79.74% Macro F1**).
-- **Ứng dụng thực tế hoàn chỉnh:** Web Dashboard **IoT Sentinel Guard** (Flask + Chart.js) hỗ trợ kiểm kê thiết bị tự động và cảnh báo thiết bị lạ (*Rogue Device Detection*).
+  - **Decision Tree Top 8:** artifact hiện tại **278.1 KiB**, kết quả test ngày 16-09-26 là **96.03% Accuracy / 69.55% Macro F1**; latency của artifact này chưa được đo lại trên CPU host hoặc router đích.
+  - **Benchmark Full 15:** Random Forest có Accuracy cao nhất (**97.87%**), XGBoost có Macro F1 cao nhất (**76.49%**).
+- **Ứng dụng demo:** Web Dashboard **IoT Sentinel Guard** (Flask + Chart.js) mô phỏng phân loại mẫu trong `test.csv`; chưa nhận lưu lượng trực tiếp và cảnh báo confidence thấp chưa phải phát hiện open-set.
 
 ---
 
@@ -43,22 +43,21 @@
 ## 3. Cập nhật sau lần tuning mới nhất
 
 ### 1. Đồng bộ kết quả Feature Pruning và Hyperparameter Tuning
-- Validation ngày `16-09-25.csv`: Top 8 đạt **97.88% Accuracy / 80.33% Macro F1** trên Decision Tree; RF với cùng Top 8 đạt **98.07% / 83.23%**.
-- Test độc lập ngày `16-09-26.csv`: Decision Tree Top 8 đạt **97.54% Accuracy / 76.84% Macro F1**; Decision Tree Full 15 đạt **97.55% / 76.93%**; Random Forest Full 15 đã tuning đạt **97.80% / 78.87%**.
-- Top 8 mới: `size_min`, `size_max`, `size_mean`, `has_http_https`, `size_std`, `udp_ratio`, `tcp_ratio`, `byte_count`. Artifact hiện tại là **233.6 KB**.
+- Validation ngày `16-09-25.csv`: Decision Tree Top 8 đạt **96.30% Accuracy / 68.45% Macro F1**; RF cùng tập đặc trưng đạt **97.27% / 72.75%**.
+- Test ngày `16-09-26.csv`: Decision Tree Top 8 đạt **96.03% Accuracy / 69.55% Macro F1**; Decision Tree Full 15 đạt **96.38% / 70.54%**; Random Forest Full 15 đã tuning đạt **97.16% / 75.19%**.
+- Top 8 hiện tại: `size_max`, `size_mean`, `size_std`, `size_min`, `byte_count`, `byte_rate`, `out_ratio`, `iat_approx`. Artifact là **278.1 KiB**.
 - Các nguồn kết quả mới: `reports/feature_pruning_validation_results.csv`, `reports/feature_importance_fit_23_24.csv`, `reports/hyperparameter_tuning_validation_results.csv`, `reports/hyperparameter_tuning_final_test_results.csv`.
 
 ### 2. Cập nhật giao diện và giới hạn của phép đo
-- `application/app.py`: tên model Edge cập nhật theo artifact 233.6 KB và kết quả test 97.54%; bỏ latency cố định 0.36 µs cho Top 8.
-- `application/templates/index.html` và `application/static/js/app.js`: nhãn hiển thị dung lượng và điểm test mới; latency hiển thị là số đo trong phiên mô phỏng trên máy chạy ứng dụng. Dashboard đang mô phỏng trên dữ liệu test, chưa thu nhận lưu lượng live từ router.
-- Số 0.36 µs trong benchmark cũ thuộc Decision Tree Full 15 trên môi trường đo cũ, không phải phép đo của Top 8 mới hay của router đích.
+- `application/templates/index.html` đang hiển thị Edge Top 8 là 278.1 KB và 96.03% / 69.55%; `application/app.py` vẫn chứa tên model và latency của artifact cũ, cần đồng bộ riêng.
+- Dashboard đang mô phỏng trên dữ liệu test, chưa thu nhận lưu lượng live từ router. Thời gian đo trong phiên mô phỏng không thay thế benchmark CPU host hoặc phép đo trên router.
 
 ### 3. Notebook nhóm
 - Hai notebook nộp bài được đồng bộ phần tóm tắt, kết quả tuning/pruning, trade-off Edge/Server, đóng góp và dàn ý thuyết trình.
 - Cell kết quả pruning cũ được chuyển sang đọc các CSV kết quả hiện tại; output cũ được xóa để tránh trình bày nhầm số liệu.
 
 ### 4. Trạng thái kiểm tra dashboard
-- Đã kiểm thử lại Flask API (`GET /`, `GET /api/models`, `POST /api/simulate`) sau khi tích hợp artifact Top 8 mới (`233.6 KB`): cả 4 mô hình (`edge_top8`, `decision_tree`, `random_forest`, `xgboost`) đều trả HTTP 200, chạy suy diễn và phát hiện thiết bị lạ bình thường.
+- Hồ sơ kiểm tra trước đây ghi nhận các endpoint Flask trả HTTP 200 với artifact phiên bản trước. Cần kiểm tra lại sau khi đồng bộ backend với artifact hiện tại; cảnh báo confidence thấp không chứng minh phát hiện được thiết bị ngoài tập nhãn.
 
 ## 4. Các Lưu Ý Trọng Tâm Cần Thực Hiện Trước Khi Nộp Bài
 

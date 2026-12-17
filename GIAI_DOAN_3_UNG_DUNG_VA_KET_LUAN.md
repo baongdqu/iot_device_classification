@@ -1,9 +1,9 @@
 # BÁO CÁO GIAI ĐOẠN 3: TỐI ƯU HÓA, XÂY DỰNG ỨNG DỤNG THỰC TẾ & KẾT LUẬN
 ## Đề tài: Phân loại thiết bị IoT trong mạng Smart Home bằng Machine Learning
 **Môn học:** NT120 — Nhập môn Trí tuệ Nhân tạo cho Mạng máy tính và An toàn thông tin  
-**Sản phẩm hoàn thiện:** Mô hình tối ưu hóa Edge Router & Ứng dụng Web Dashboard Giám sát IoT thời gian thực
+**Sản phẩm:** Ứng viên mô hình Edge và Web Dashboard mô phỏng phân loại lưu lượng IoT
 
-> **Cập nhật Macro F1:** mã nguồn hiện tính trên tập 21 nhãn cố định từ metadata. Các điểm Macro F1 trong bảng dưới đây là số liệu từ lần chạy cũ và cần được tạo lại trước khi trích dẫn theo chuẩn 21 lớp. Xem [ghi chú chuyển đổi metric](reports/MACRO_F1_21_CLASS_NOTE.md).
+> Các Macro F1 dưới đây được tính trên 21 nhãn cố định theo metadata. Ngày test 26 được giữ riêng; scaler được fit trên toàn bộ train ngày 23–25 nên validation ngày 25 chưa hoàn toàn độc lập ở bước tiền xử lý.
 
 ---
 
@@ -18,56 +18,56 @@ Kết quả validation ngày `16-09-25.csv` được lưu tại [reports/feature
 
 | Bộ đặc trưng | Số lượng | RF Acc | RF Macro F1 | DT Acc | DT Macro F1 | Thời gian fit DT |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| Full 15 | 15 | 97.74% | 82.20% | 97.60% | 71.15% | 0.389s |
-| **Top 8** ⭐ | **8** | **98.07%** | **83.23%** | **97.88%** | **80.33%** | **0.156s** |
-| Top 5 | 5 | 96.83% | 81.31% | 96.63% | 79.24% | 0.169s |
+| Full 15 | 15 | 97.57% | 74.81% | 97.05% | 71.23% | 0.236s |
+| **Top 8** ⭐ | **8** | **97.27%** | **72.75%** | **96.30%** | **68.45%** | **0.171s** |
+| Top 5 | 5 | 97.33% | 72.49% | 96.69% | 70.07% | 0.140s |
 
-Top 8 hiện tại gồm: `size_min`, `size_max`, `size_mean`, `has_http_https`, `size_std`, `udp_ratio`, `tcp_ratio`, `byte_count`.
+Top 8 hiện tại gồm: `size_max`, `size_mean`, `size_std`, `size_min`, `byte_count`, `byte_rate`, `out_ratio`, `iat_approx`.
 
 #### Đánh giá cuối trên tập test độc lập
 Ngày `16-09-26.csv` được giữ riêng cho đánh giá cuối. Nguồn: [reports/hyperparameter_tuning_final_test_results.csv](reports/hyperparameter_tuning_final_test_results.csv).
 
 | Mô hình đã tuning | Accuracy | Macro F1 |
 | :--- | :---: | :---: |
-| Random Forest Full 15 | 97.80% | 78.87% |
-| Decision Tree Full 15 | 97.55% | 76.93% |
-| **Decision Tree Top 8 Edge** | **97.54%** | **76.84%** |
+| Random Forest Full 15 | 97.16% | 75.19% |
+| Decision Tree Full 15 | 96.38% | 70.54% |
+| **Decision Tree Top 8 Edge** | **96.03%** | **69.55%** |
 
-Artifact Edge Top 8 hiện tại có dung lượng **233.6 KB**. Kết quả 97.88% / 80.33% là trên validation; số cuối trên test là 97.54% / 76.84%. Chưa đo độ trễ của artifact mới trên router đích.
+Artifact Edge Top 8 hiện tại có dung lượng **278.1 KiB**. Độ trễ CPU host của artifact này chưa được đo lại; độ trễ trên router đích cũng chưa được đo.
 
 
 ---
 
 ## 2. Ứng dụng Thực tế: IoT Sentinel Guard Dashboard
 
-Mã nguồn nằm trong thư mục `application/`; dashboard hiện mô phỏng dự đoán trên các mẫu của tập test, chưa đọc lưu lượng trực tiếp từ router:
-- `app.py`: Máy chủ Flask API phân loại thời gian thực.
+Mã nguồn nằm trong thư mục `application/`; dashboard lấy mẫu ngẫu nhiên từ các cửa sổ đã tiền xử lý trong `test.csv`, chưa đọc lưu lượng trực tiếp từ router:
+- `app.py`: Flask API chạy mô phỏng dự đoán trên các mẫu test.
 - `templates/index.html`: Giao diện Dashboard giao diện tối (Dark mode) chuẩn công nghiệp.
 - `static/css/style.css`: Thiết kế hiệu ứng kính mờ (Glassmorphism), màu sắc tương phản cao.
 - `static/js/app.js`: Tích hợp biểu đồ Chart.js và chế độ giả lập luồng gói tin tự động.
 
 ### Các tính năng chính của Ứng dụng:
 1. **Lựa chọn Chế độ Triển khai Kép (Dual-Deployment Switch):**
-   - ⚡ **Chế độ Edge Top 8:** dùng artifact 233.6 KB; dashboard đo thời gian dự đoán trên máy đang chạy mô phỏng, chưa đại diện cho độ trễ trên router.
-   - 🌲 **Chế độ Server Ensemble (Random Forest / XGBoost):** Độ chính xác tối đa, xác suất tin cậy mượt mà.
+   - ⚡ **Ứng viên Edge Top 8:** artifact 278.1 KiB, đạt 96.03% Accuracy / 69.55% Macro F1 trên test. Chưa đo latency trên artifact hiện tại hoặc router.
+   - 🌲 **Mô hình máy chủ (Random Forest / XGBoost):** có các điểm benchmark khác nhau; calibration xác suất chưa được đánh giá.
 2. **Tự động Lập danh mục Thiết bị (Automatic Device Inventory):**
-   - Tự động nhận diện thiết bị đang kết nối qua các cửa sổ 10 giây.
-   - Gán nhãn phân nhóm danh mục: *Camera, Smart Plug, Sensor, Audio, Non-IoT*.
+   - Phân loại các cửa sổ 10 giây lấy từ tập test; đây chưa phải kiểm kê thiết bị đang kết nối trực tiếp.
+   - Gán nhãn theo 8 nhóm trong metadata: *Audio/Media, Camera, Health/Wellness, Hub, Non-IoT, Printer, Sensor/Alarm, Smart Plug/Switch*.
    - Hiển thị thanh đo mức độ tin cậy (Confidence score %).
-3. **Cảnh báo Thiết bị Lạ (Rogue / Unknown Device Detection):**
+3. **Cảnh báo confidence thấp:**
    - Cho phép người dùng tùy chỉnh ngưỡng tin cậy (mặc định 60%).
-   - Khi phát hiện một gói tin có hành vi bất thường hoặc mô hình chỉ dự đoán với độ tin cậy thấp $\rightarrow$ Hệ thống lập tức kích hoạt cảnh báo đỏ **"🚨 Thiết bị Lạ"**.
-4. **Trực quan hóa Dòng lưu lượng (Real-time Analytics):**
+    - Mẫu test có confidence dưới ngưỡng được đánh dấu cảnh báo; đây chưa phải đánh giá phát hiện thiết bị ngoài 21 lớp đã biết.
+4. **Trực quan hóa dữ liệu mô phỏng:**
    - Biểu đồ Doughnut tỷ lệ các loại thiết bị trong mạng.
    - Biểu đồ Bar chart so sánh lưu lượng Băng thông (Bytes/s) và Tốc độ gói (Pkts/s).
-   - Chế độ **"Bật Giám sát Thời gian thực"** tự động cập nhật liên tục mỗi 2.5 giây.
+    - Chế độ tự động quét lại mẫu test mỗi 2.5 giây; đây là cập nhật mô phỏng, không phải stream trực tiếp.
 
 ---
 
 ## 3. Thảo luận & Hướng phát triển (Mục 8 Đề cương NT120)
 
 ### 3.1 Đóng góp của Đồ án
-1. **Phương pháp luận vững chắc:** Áp dụng chiến lược **Time-based Split** (chia theo ngày thực tế), triệt tiêu hoàn toàn rủi ro rò rỉ dữ liệu (Temporal Data Leakage) so với Random Split.
+1. **Đánh giá theo thời gian:** Áp dụng **Time-based Split**; ngày 26 không được dùng để huấn luyện hoặc chọn cấu hình. Tuy vậy, scaler fit trên train ngày 23–25 nên validation ngày 25 chưa hoàn toàn độc lập ở bước tiền xử lý.
 2. **Khung đánh giá đa chiều:** Xây dựng đầy đủ 2 mô hình cơ sở (Floor Baseline + Linear Baseline) và 5 mô hình nâng cao, đo đạc cả chỉ số học thuật (Macro F1) lẫn chỉ số kỹ thuật mạng (Latency, Throughput, RAM).
 3. **Sản phẩm hoàn chỉnh:** Không chỉ dừng lại ở file Jupyter Notebook, đồ án đã đóng gói thành **Ứng dụng Web Dashboard thực tế** phục vụ quản trị mạng Smart Home.
 
