@@ -419,7 +419,7 @@ input[type="range"] {
     border-radius: 3px;
 }
 
-.rogue-badge {
+.low-confidence-badge {
     background: rgba(239, 68, 68, 0.2);
     color: #fca5a5;
     padding: 4px 10px;

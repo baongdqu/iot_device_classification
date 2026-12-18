@@ -113,9 +113,9 @@ function bindEvents() {
 
     thresholdSlider.addEventListener("input", (e) => {
         thresholdLabel.textContent = `${e.target.value}%`;
-        const rogueHint = document.getElementById("rogue-threshold-hint");
-        if (rogueHint) {
-            rogueHint.textContent = `Độ tin cậy < ${e.target.value}%`;
+        const lowConfidenceHint = document.getElementById("low-confidence-threshold-hint");
+        if (lowConfidenceHint) {
+            lowConfidenceHint.textContent = `Độ tin cậy < ${e.target.value}%`;
         }
     });
 
@@ -127,12 +127,12 @@ function bindEvents() {
         isStreaming = !isStreaming;
         const streamText = document.getElementById("stream-text");
         if (isStreaming) {
-            streamText.textContent = "⏹ Dừng Giám sát";
+            streamText.textContent = "⏹ Dừng mô phỏng";
             btnAutoStream.style.background = "rgba(239, 68, 68, 0.25)";
             btnAutoStream.style.borderColor = "rgba(239, 68, 68, 0.5)";
             streamInterval = setInterval(fetchSimulationData, 2500);
         } else {
-            streamText.textContent = "🔄 Bật Giám sát Thời gian thực";
+            streamText.textContent = "🔄 Bật mô phỏng từ test.csv";
             btnAutoStream.style.background = "";
             btnAutoStream.style.borderColor = "";
             clearInterval(streamInterval);
@@ -178,9 +178,9 @@ function updateDashboard(data) {
     document.getElementById("total-samples").textContent = data.total_samples;
     document.getElementById("unique-devices").textContent = data.unique_devices;
     
-    const rogueBadge = document.getElementById("rogue-alerts");
-    rogueBadge.textContent = data.rogue_alerts;
-    rogueBadge.style.color = data.rogue_alerts > 0 ? "#ef4444" : "#10b981";
+    const lowConfidenceBadge = document.getElementById("low-confidence-alerts");
+    lowConfidenceBadge.textContent = data.low_confidence_alerts;
+    lowConfidenceBadge.style.color = data.low_confidence_alerts > 0 ? "#ef4444" : "#10b981";
 
     const latencyEl = document.getElementById("latency-val");
     latencyEl.textContent = `${data.avg_latency_us} µs`;
@@ -190,7 +190,7 @@ function updateDashboard(data) {
         modeEl.textContent = "⚡ Edge candidate · thời gian đo trên máy mô phỏng";
         latencyEl.style.color = "#10b981";
     } else {
-        modeEl.textContent = "🌲 Chế độ Server Ensemble (Chính xác cao)";
+        modeEl.textContent = "🌲 Server model · thời gian đo trên máy mô phỏng";
         latencyEl.style.color = "#3b82f6";
     }
 
@@ -203,7 +203,7 @@ function updateDashboard(data) {
 
     // Cập nhật biểu đồ Traffic (Top 10 mẫu tiêu biểu)
     const topDevices = data.devices.slice(0, 8);
-    trafficChart.data.labels = topDevices.map(d => d.device.replace("⚠️ Cảnh báo thiết bị lạ", "Unknown").substring(0, 14));
+    trafficChart.data.labels = topDevices.map(d => d.device.replace("⚠️ Confidence thấp", "Confidence thấp").substring(0, 14));
     trafficChart.data.datasets[0].data = topDevices.map(d => d.byte_rate);
     trafficChart.data.datasets[1].data = topDevices.map(d => d.pkt_rate);
     trafficChart.update();
@@ -232,9 +232,9 @@ function renderTable(devices) {
         else if (d.category === "Audio/Media") catClass = "cat-audio";
         else if (d.category === "Non-IoT") catClass = "cat-non-iot";
 
-        const statusBadge = d.is_rogue 
-            ? `<span class="rogue-badge">🚨 Thiết bị Lạ</span>` 
-            : `<span class="normal-badge">✓ Đã xác thực</span>`;
+        const statusBadge = d.is_low_confidence
+            ? `<span class="low-confidence-badge">⚠️ Confidence thấp</span>`
+            : `<span class="normal-badge">✓ Dự đoán confidence cao</span>`;
 
         const confColor = d.confidence > 80 ? "#10b981" : (d.confidence > 60 ? "#f59e0b" : "#ef4444");
 

@@ -1,12 +1,12 @@
 """
 IoT Device Classification & Network Monitor - Flask Application
 ================================================================
-Stage 3: Interactive Demo & Automatic Device Inventory
+Stage 3: Interactive Demo & Device Classification Preview
 Supports:
 - Dual Deployment Modes: Edge Router (Decision Tree) vs Server (Random Forest / XGBoost)
-- Live Traffic Simulation from UNSW Test Set
-- Automatic Device Inventory & Category Mapping
-- Rogue / Unknown Device Detection (< Threshold Confidence)
+- Random sample simulation from the preprocessed UNSW test set
+- Known-class device and category predictions
+- Low-confidence warnings; no open-set/unknown-device detection
 """
 
 import os
@@ -48,31 +48,31 @@ else:
 # Tải sẵn các mô hình
 models = {
     "edge_top8": {
-        "name": "Decision Tree Top 8 (Edge candidate - 233.6 KB, 0.30 µs CPU, Test 97.54%)",
+        "name": "Decision Tree Top 8 (Edge candidate - 278.1 KiB, Test 96.03% Acc / 69.55% Macro F1; latency not rebenchmarked)",
         "type": "edge",
         "model": joblib.load(os.path.join(MODELS_DIR, "edge_decision_tree_top8.joblib")),
-        "latency_us": 0.30,
+        "latency_us": None,
         "features": edge_scaled_cols
     },
     "decision_tree": {
         "name": "Decision Tree Full 15 (Standard Edge - 294 KB)",
         "type": "edge",
         "model": joblib.load(os.path.join(MODELS_DIR, "decision_tree.joblib")),
-        "latency_us": 0.36,
+        "latency_us": 0.12,
         "features": scaled_cols
     },
     "random_forest": {
         "name": "Random Forest (Server Ensemble - 97.87% Acc)",
         "type": "server",
         "model": joblib.load(os.path.join(MODELS_DIR, "random_forest.joblib")),
-        "latency_us": 9.6,
+        "latency_us": 5.54,
         "features": scaled_cols
     },
     "xgboost": {
         "name": "XGBoost (Server Mode)",
         "type": "server",
         "model": joblib.load(os.path.join(MODELS_DIR, "xgboost.joblib")),
-        "latency_us": 24.8,
+        "latency_us": 5.76,
         "features": scaled_cols
     }
 }
@@ -139,7 +139,7 @@ def simulate_traffic():
     """
     data = request.json or {}
     model_key = data.get("model_id", "decision_tree")
-    sample_size = min(int(data.get("sample_size", 40)), 200)
+    sample_size = max(1, min(int(data.get("sample_size", 40)), 200))
     confidence_threshold = float(data.get("threshold", 0.60))
 
     if model_key not in models:
@@ -170,7 +170,7 @@ def simulate_traffic():
     results = []
     category_counts = {}
     total_bandwidth_bytes = 0
-    rogue_count = 0
+    low_confidence_count = 0
 
     for i in range(len(sample_rows)):
         pred_label_id = predictions[i]
@@ -178,11 +178,11 @@ def simulate_traffic():
         conf = float(confidences[i])
         cat = DEVICE_CATEGORY_MAP.get(dev_name, "Other")
         
-        # Kiểm tra thiết bị lạ (Rogue Device) nếu confidence quá thấp
-        is_rogue = conf < confidence_threshold
-        if is_rogue:
-            rogue_count += 1
-            dev_display = f"⚠️ Cảnh báo thiết bị lạ ({conf*100:.1f}%)"
+        # Đây là cảnh báo confidence thấp trên lớp đã biết, không phải open-set detection.
+        is_low_confidence = conf < confidence_threshold
+        if is_low_confidence:
+            low_confidence_count += 1
+            dev_display = f"⚠️ Confidence thấp ({conf*100:.1f}%)"
         else:
             dev_display = dev_name
 
@@ -198,7 +198,7 @@ def simulate_traffic():
             "actual": sample_rows.iloc[i]["device"],
             "category": cat,
             "confidence": round(conf * 100, 1),
-            "is_rogue": is_rogue,
+            "is_low_confidence": is_low_confidence,
             "pkt_rate": round(pkt_rate, 1),
             "byte_rate": round(byte_rate, 1),
             "tcp_ratio": round(float(sample_rows.iloc[i].get("raw_tcp_ratio", 0.8)) * 100, 1),
@@ -206,7 +206,7 @@ def simulate_traffic():
         })
 
     # Thống kê tổng hợp
-    unique_devices = len(set(r["device"] for r in results if not r["is_rogue"]))
+    unique_devices = len(set(r["device"] for r in results if not r["is_low_confidence"]))
 
     return jsonify({
         "status": "success",
@@ -216,7 +216,7 @@ def simulate_traffic():
         "avg_latency_us": round((infer_time_ms / len(sample_rows)) * 1000, 2),
         "total_samples": len(results),
         "unique_devices": unique_devices,
-        "rogue_alerts": rogue_count,
+        "low_confidence_alerts": low_confidence_count,
         "category_counts": category_counts,
         "total_bandwidth_kb": round(total_bandwidth_bytes / 1024, 1),
         "devices": results
