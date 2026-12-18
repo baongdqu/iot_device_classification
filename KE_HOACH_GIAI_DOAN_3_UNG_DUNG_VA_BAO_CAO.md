@@ -33,8 +33,8 @@ Xây dựng ứng dụng **IoT Smart Inventory & Traffic Monitor Dashboard** (b�
 - **Tính năng 1 — Automatic Device Inventory (Tự động lập danh mục):**
   - Người dùng tải lên file lưu lượng mạng (CSV hoặc luồng gói tin mô phỏng).
   - Hệ thống gom cửa sổ thời gian, tự động quét và hiển thị bảng danh sách các thiết bị IoT đang kết nối trong mạng (Tên thiết bị, Địa chỉ MAC, Danh mục thiết bị, Mức độ tin cậy/Confidence score).
-- **Tính năng 2 — Rogue Device Detection (Cảnh báo thiết bị lạ):**
-  - Nếu xuất hiện thiết bị có footprint lưu lượng bất thường hoặc độ tin cậy dự đoán < ngưỡng an toàn $\rightarrow$ Hệ thống cảnh báo đỏ: *Phát hiện thiết bị lạ không rõ nguồn gốc trong mạng LAN*.
+- **Tính năng 2 — Cảnh báo confidence thấp trên mẫu test:**
+  - Mẫu test có confidence dưới ngưỡng được đánh dấu để xem xét. Đây không phải open-set detection; cần thêm dữ liệu thiết bị ngoài tập nhãn và đánh giá riêng trước khi gọi là phát hiện thiết bị lạ.
 - **Tính năng 3 — Live Traffic Analytics:**
   - Trực quan hóa tỷ lệ phần trăm băng thông của từng thiết bị trong mạng qua biểu đồ tròn (Pie chart) và biểu đồ cột (Bar chart).
 
@@ -45,7 +45,7 @@ Xây dựng ứng dụng **IoT Smart Inventory & Traffic Monitor Dashboard** (b�
 1. **Phân tích ca lỗi (Error Case Analysis):**
    - Đào sâu các mẫu dự đoán sai: Tại sao một số loại Camera bị nhầm sang Baby Monitor? Tại sao cảm biến môi trường đôi khi bị nhầm sang thiết bị báo cháy?
 2. **Khía cạnh An toàn mạng & Quyền riêng tư:**
-   - Mô hình có ưu điểm tuyệt đối là **bảo vệ quyền riêng tư người dùng** vì hoàn toàn không cần đọc Payload.
+   - Mô hình không đọc payload nên giảm việc thu thập nội dung liên lạc; metadata lưu lượng vẫn có thể tiết lộ một số thông tin về hành vi và loại thiết bị.
    - Bàn luận về nguy cơ tấn công đánh lừa mô hình (*Adversarial Traffic Padding*): Kẻ tấn công có thể chèn các gói tin rác (dummy packets) để giả mạo hành vi của một thiết bị khác nhằm qua mặt hệ thống kiểm kê.
 
 ---
@@ -59,6 +59,8 @@ Xây dựng ứng dụng **IoT Smart Inventory & Traffic Monitor Dashboard** (b�
     - [x] Có test theo thời gian riêng (Time-based Split); lưu ý scaler đã fit trên ngày 23–25 nên validation ngày 25 chưa độc lập hoàn toàn ở bước tiền xử lý.
    - [x] Đánh giá đa chiều với F1-score và Confusion Matrix.
    - [x] Cố định random seed (SEED=42).
+   - [x] So sánh Top 5/Top 8 bằng lần fit ngày 23–26 và ngày chọn 27; kết quả lưu trong `reports/edge_candidate_recheck_day27.csv`.
+   - [ ] Chốt ưu tiên giữa Macro F1/Balanced Accuracy và Accuracy/kích thước; đánh giá ứng viên đã chọn trên ngày 28.
 3. **Chuẩn bị Dàn ý Slide Thuyết trình (Mục 13 của đề cương):**
    - Bố cục 10-12 slides chuẩn cho buổi báo cáo đồ án trước giảng viên.
 
@@ -70,4 +72,4 @@ Xây dựng ứng dụng **IoT Smart Inventory & Traffic Monitor Dashboard** (b�
 | :---: | :--- | :---: | :--- |
 | **Giai đoạn 1** | **Xác định bài toán & Tiền xử lý dữ liệu** | ✅ **ĐÃ XONG** | `preprocess.py`, `train.csv` (160k dòng), `test.csv` (52k dòng), Time-based Split, `scaler.joblib`. |
 | **Giai đoạn 2** | **Huấn luyện, Đánh giá & So sánh mô hình** | ✅ **ĐÃ XONG** | `evaluate_all.py`, 2 Baselines + 5 ML Models (full-dataset KNN), Benchmark table, Confusion Matrix, Feature Importance. |
-| **Giai đoạn 3** | **Tối ưu hóa, Ứng dụng Demo & Báo cáo** | ✅ **ĐÃ XONG** | Top 8 Edge (test `96.03% Accuracy / 69.55% Macro F1`, `278.1 KiB`; latency artifact chưa đo lại), Imbalance & 8 Category (`91.32%` Macro F1), Web Dashboard `application/`, Notebook NT120 & Slide `slides/index.html`. |
+| **Giai đoạn 3** | **Tối ưu hóa, Ứng dụng Demo & Báo cáo** | ⚠️ **Còn xác minh** | Recheck ngày 27 đã so sánh Top 5/Top 8; lựa chọn Edge chưa chốt. Cần đánh giá ứng viên đã chọn trên ngày 28, chạy lại notebook, rà soát tài liệu và kiểm tra endpoint dashboard sau chỉnh sửa. |
