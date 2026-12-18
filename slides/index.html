@@ -559,10 +559,10 @@
         </div>
       </div>
       <div class="callout">
-        <strong>Câu hỏi nghiên cứu cốt lõi:</strong> Có thể đạt độ chính xác <strong>&gt; 95%</strong> trên ngày tương lai độc lập bằng metadata (payload-agnostic), đồng thời rút gọn còn <strong>Top 8 đặc trưng</strong> để tạo ứng viên cho Edge không?
+        <strong>Câu hỏi nghiên cứu cốt lõi:</strong> Có thể đạt độ chính xác <strong>&gt; 95%</strong> trên ngày tiếp theo được giữ riêng theo thời gian bằng metadata (payload-agnostic), đồng thời rút gọn còn <strong>Top 8 đặc trưng</strong> để tạo ứng viên cho Edge không?
       </div>
     </div>
-    <div class="running-foot"><span>Dựa trên dữ liệu UNSW Smart Home IoT Traffic (IEEE TMC 2018)</span><span>Trang 2 / 12</span></div>
+    <div class="running-foot"><span>Dựa trên dữ liệu UNSW Smart Home IoT Traffic (IEEE TMC 2019)</span><span>Trang 2 / 12</span></div>
   </section>
 
   <!-- SLIDE 3: DATASET & SPLIT -->
@@ -647,7 +647,7 @@
     <div class="ribbon">V</div>
     <div class="running-head"><span>Chương IV · Kết quả Benchmark</span><span>NT120.R12 — Nhóm 22</span></div>
     <h2 class="slide-title">4. So sánh 7 Mô hình (Full 15 Features · Full Test Set)</h2>
-    <p class="slide-kicker">Đánh giá đồng nhất trên 160,582 mẫu Train và 52,509 mẫu Test độc lập (16-09-26)</p>
+    <p class="slide-kicker">Đánh giá đồng nhất trên 160,582 mẫu Train và 52,509 mẫu Test được giữ riêng theo thời gian (16-09-26)</p>
     <p style="font-size:13px;color:#426b52;margin:0 0 10px;"><strong>Lưu ý:</strong> Macro F1 được tính trên 21 nhãn cố định; latency đo trên CPU host.</p>
     <div class="content">
       <div class="grid-2-wide">
@@ -686,7 +686,7 @@
     <div class="ribbon">VI</div>
     <div class="running-head"><span>Chương V · Tối ưu hóa Edge AI</span><span>NT120.R12 — Nhóm 22</span></div>
     <h2 class="slide-title">5. Tuning Time-aware &amp; Rút gọn Đặc trưng Top 8</h2>
-    <p class="slide-kicker">Search theo ngày 23→24 · chọn đặc trưng trên ngày 25 · báo cáo test ngày 26</p>
+    <p class="slide-kicker">Benchmark ban đầu fit ngày 23–25, test ngày 26. Recheck fit ngày 23–26, chọn ứng viên trên ngày 27.</p>
     <p style="font-size:13px;color:#426b52;margin:0 0 10px;"><strong>Lưu ý:</strong> Macro F1 tính trên 21 nhãn cố định. Scaler fit trên train ngày 23–25, nên validation ngày 25 chưa độc lập hoàn toàn ở bước tiền xử lý.</p>
     <div class="content">
       <div class="grid-2">
@@ -696,17 +696,18 @@
             <thead><tr><th>Bộ đặc trưng</th><th class="num">RF Acc</th><th class="num">RF F1</th><th class="num">DT Acc</th><th class="num">DT F1</th></tr></thead>
             <tbody>
               <tr><td>Full 15</td><td class="num">97.57%</td><td class="num">74.81%</td><td class="num">97.05%</td><td class="num">71.23%</td></tr>
-              <tr class="best"><td>Top 8 Edge ★</td><td class="num">97.27%</td><td class="num">72.75%</td><td class="num">96.30%</td><td class="num">68.45%</td></tr>
+              <tr><td>Top 8 Edge candidate</td><td class="num">97.27%</td><td class="num">72.75%</td><td class="num">96.30%</td><td class="num">68.45%</td></tr>
               <tr><td>Top 5 Minimal</td><td class="num">97.33%</td><td class="num">72.49%</td><td class="num">96.69%</td><td class="num">70.07%</td></tr>
             </tbody>
           </table>
-          <h3 style="margin-top:12px;">Kết quả cuối trên Test độc lập (ngày 26)</h3>
+          <p style="font-size:13px;color:var(--ink-muted);margin-top:7px;">Ngày 27, sau khi fit ngày 23 đến 26: Top 8 đạt 69.79% Macro F1 và 94.06% Balanced Accuracy. Top 5 đạt 69.02% và 92.66%. Top 5 có Accuracy cao hơn 0.20 điểm, artifact nhỏ hơn 48.1 KiB. Nhóm chưa chốt ứng viên. Ngày 28 sẽ là test cuối.</p>
+          <h3 style="margin-top:12px;">Benchmark ban đầu, test ngày 26</h3>
           <table class="folio">
             <thead><tr><th>Mô hình đã Tuning</th><th class="num">Accuracy</th><th class="num">Macro F1</th><th class="num">Fit time</th></tr></thead>
             <tbody>
               <tr><td>RF Full 15 (tuned)</td><td class="num">97.16%</td><td class="num">75.19%</td><td class="num">2.373s</td></tr>
               <tr><td>DT Full 15 (tuned)</td><td class="num">96.38%</td><td class="num">70.54%</td><td class="num">0.337s</td></tr>
-              <tr class="best"><td>DT Top 8 Edge ★</td><td class="num">96.03%</td><td class="num">69.55%</td><td class="num">0.270s</td></tr>
+              <tr><td>DT Top 8 (artifact hiện tại)</td><td class="num">96.03%</td><td class="num">69.55%</td><td class="num">0.270s</td></tr>
             </tbody>
           </table>
         </div>
@@ -835,7 +836,7 @@
           <h3>Phạm vi và giới hạn</h3>
           <ul class="clean">
             <li>Latency hiển thị trong phiên mô phỏng không phải benchmark phần cứng.</li>
-            <li>Backend vẫn cần đồng bộ tên và latency Edge với artifact hiện tại.</li>
+            <li><strong>Mô hình Edge:</strong> Dashboard dùng artifact Top 8 hiện tại (278.1 KiB, test 96.03% Accuracy / 69.55% Macro F1); lựa chọn cuối cùng chưa chốt.</li>
             <li>Chưa đánh giá calibration confidence hoặc open-set trên thiết bị chưa biết.</li>
           </ul>
         </div>
@@ -887,7 +888,7 @@
       <div class="ornament">✦ ❧ ✦</div>
       <div class="grid-3" style="width:100%;margin:4px 0 8px;">
         <div class="stat-box green"><div class="stat-val">97.87%</div><div class="stat-lbl">Accuracy Server (RF Full 15)</div></div>
-        <div class="stat-box brass"><div class="stat-val">278.1 KiB</div><div class="stat-lbl">Edge DT Top 8 (96.03% Acc)</div></div>
+        <div class="stat-box brass"><div class="stat-val">278.1 KiB</div><div class="stat-lbl">Artifact Edge hiện tại: Top 8</div></div>
         <div class="stat-box"><div class="stat-val">91.32%</div><div class="stat-lbl">Macro F1 cấp 8 Category</div></div>
       </div>
       <div class="card" style="width:100%;text-align:left;">
@@ -899,8 +900,8 @@
           </tbody>
         </table>
       </div>
-      <p style="font-family:'Playfair Display',serif;font-size:24px;font-style:italic;color:var(--crimson);margin-top:10px;">Xin trân trọng cảm ơn Quý Thầy Cô đã lắng nghe! — Hỏi &amp; Đáp</p>
-      <p style="font-size:14px;color:var(--ink-muted);">Mã nguồn &amp; Notebook (13/13 output): <span class="mono">github.com/baongdqu/iot_device_classification</span></p>
+      <p style="font-family:'Playfair Display',serif;font-size:24px;font-style:italic;color:var(--crimson);margin-top:10px;">Xin trân trọng cảm ơn Quý Thầy Cô đã lắng nghe!<br>Hỏi &amp; Đáp</p>
+      <p style="font-size:14px;color:var(--ink-muted);">Mã nguồn &amp; Notebook: <span class="mono">github.com/baongdqu/iot_device_classification</span></p>
     </div>
   </section>
 
