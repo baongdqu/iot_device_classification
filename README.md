@@ -6,13 +6,12 @@
 ## 📌 Tổng quan dự án (Project Overview)
 Dự án tập trung vào bài toán **nhận diện và phân loại thiết bị IoT** trong hệ thống mạng Smart Home dựa trên các đặc trưng thống kê lưu lượng mạng (Packet Metadata & Traffic Statistics) mà **không cần giải mã nội dung gói tin (Payload-agnostic)**, bảo toàn tính riêng tư và hoạt động hiệu quả ngay cả khi lưu lượng được mã hóa TLS/HTTPS.
 
-- **Dữ liệu thực nghiệm:** Bộ dữ liệu đo kiểm thực tế [UNSW Smart Home IoT Traffic Dataset (IEEE TMC 2018)](https://iotanalytics.unsw.edu.au/iottraces) thu thập qua 20 ngày liên tục.
-- **Chiến lược phân chia:** *Time-based Split* (huấn luyện trên ngày trước, kiểm thử trên ngày sau). Ngày 26 được giữ riêng làm test. Lưu ý: scaler hiện fit trên các ngày 23–25, nên validation ngày 25 chưa hoàn toàn độc lập ở bước tiền xử lý.
-- **Tuning và rút gọn đặc trưng:** Trên ngày validation 25, Decision Tree Top 8 đạt **96.30% Accuracy / 68.45% Macro F1**; trên ngày test độc lập 26 đạt **96.03% / 69.55%**. Artifact hiện tại có dung lượng **278.1 KiB**; độ trễ CPU host cho artifact này chưa được đo lại, và độ trễ trên router đích chưa được đo.
+- **Dữ liệu thực nghiệm:** Bộ dữ liệu đo kiểm thực tế [UNSW Smart Home IoT Traffic Dataset (IEEE TMC 2019)](https://iotanalytics.unsw.edu.au/iottraces) thu thập qua 20 ngày liên tục.
+- **Chiến lược phân chia:** Benchmark ban đầu train trên ngày 23–25 và test trên ngày 26; scaler dùng trong tuning đã fit trên cả ngày 25 nên validation ngày 25 chưa hoàn toàn độc lập ở bước tiền xử lý. Recheck ứng viên Edge fit ngày 23–26, dùng ngày 27 để chọn; ngày 28 được giữ cho test cuối sau khi nhóm chốt ứng viên.
+- **Tuning và rút gọn đặc trưng:** Benchmark ban đầu cho Decision Tree Top 8 **96.30% Accuracy / 68.45% Macro F1** trên validation ngày 25 và **96.03% / 69.55%** trên test ngày 26. Artifact Edge hiện tại là **278.1 KiB**; latency cho artifact này chưa được đo lại trên CPU host hoặc router.
 - **Ứng dụng:** Dashboard **IoT Sentinel Guard** (Flask + JavaScript + Chart.js) mô phỏng kiểm kê và phân loại các mẫu lưu lượng từ tập test.
 
-> **Cập nhật Macro F1:** các CSV trong `reports/` dùng toàn bộ 21 nhãn từ metadata; 
-Xem [ghi chú chuyển đổi metric](reports/MACRO_F1_21_CLASS_NOTE.md).
+> **Cập nhật Macro F1:** các CSV trong `reports/` dùng toàn bộ 21 nhãn từ metadata; xem [ghi chú chuyển đổi metric](reports/MACRO_F1_21_CLASS_NOTE.md).
 
 ---
 
@@ -35,12 +34,14 @@ Bảng dưới lấy từ [reports/feature_pruning_validation_results.csv](repor
 | Bộ đặc trưng | Số lượng | RF Acc | RF Macro F1 | DT Acc | DT Macro F1 | Thời gian fit DT |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
 | Full 15 | 15 | 97.57% | 74.81% | 97.05% | 71.23% | 0.236s |
-| **Top 8** 🚀 | **8** | **97.27%** | **72.75%** | **96.30%** | **68.45%** | **0.171s** |
+| Top 8 (artifact hiện tại, đã đánh giá) | 8 | 97.27% | 72.75% | 96.30% | 68.45% | 0.171s |
 | Top 5 | 5 | 97.33% | 72.49% | 96.69% | 70.07% | 0.140s |
+
+Top 5 đạt điểm Decision Tree validation ngày 25 cao hơn Top 8 (96.69% / 70.07% so với 96.30% / 68.45%) và dùng ít đặc trưng hơn. Trong lần so sánh mới, fit trên ngày 23–26 và dùng ngày 27 để chọn: Top 8 đạt 69.79% Macro F1 cố định 21 lớp / 94.06% Balanced Accuracy; Top 5 đạt 69.02% / 92.66%. Top 5 có Accuracy cao hơn 0.20 điểm và artifact nhỏ hơn 48.1 KiB. Nhóm chưa chốt ưu tiên; ngày 27 chỉ dùng để chọn, cần giữ ngày 28 cho test cuối. Kết quả ở [CSV](reports/edge_candidate_recheck_day27.csv), có thể tái tạo bằng [script](recheck_edge_candidates.py).
 
 Top 8 hiện tại: `size_max`, `size_mean`, `size_std`, `size_min`, `byte_count`, `byte_rate`, `out_ratio`, `iat_approx`.
 
-### 3. Kết quả cuối trên ngày test độc lập 16-09-26
+### 3. Kết quả cuối trên ngày test được giữ riêng theo thời gian 16-09-26
 Nguồn: [reports/hyperparameter_tuning_final_test_results.csv](reports/hyperparameter_tuning_final_test_results.csv).
 
 | Mô hình đã tuning | Accuracy | Macro F1 |
@@ -68,7 +69,7 @@ Nguồn: [reports/imbalance_experiment_results.csv](reports/imbalance_experiment
 │   ├── static/                          # CSS giao diện & JS xử lý biểu đồ Chart.js
 │   └── templates/                       # Giao diện HTML Dashboard
 ├── course/                              # Tài liệu môn học & Notebook phân tích
-│   ├── NT120_DoAn_Nhom22_PhanLoaiThietBiIoT.ipynb  # Notebook chính thức nộp bài (Nhóm STT 22, 13/13 output)
+│   ├── NT120_DoAn_Nhom22_PhanLoaiThietBiIoT.ipynb  # Notebook phân tích chính của nhóm
 │   └── NT120_DoAn_KhungMau backup.ipynb            # Bản khung mẫu gốc (backup)
 ├── dataset/                             # Danh sách thiết bị và 20 file nén (.zip) dữ liệu gốc
 │   ├── List_Of_Devices.txt              # Ánh xạ MAC Address sang tên thiết bị
@@ -87,7 +88,7 @@ Nguồn: [reports/imbalance_experiment_results.csv](reports/imbalance_experiment
 │   ├── benchmark_results.csv            # Bảng so sánh chỉ số các mô hình
 │   ├── feature_pruning_results.csv      # Kết quả pruning ban đầu (lưu để đối chiếu)
 │   ├── feature_pruning_validation_results.csv # Kết quả pruning trên validation ngày 25
-│   ├── hyperparameter_tuning_final_test_results.csv # Kết quả cuối trên test ngày 26
+│   ├── hyperparameter_tuning_final_test_results.csv # Kết quả benchmark ban đầu trên test ngày 26
 │   └── figures/                         # Thư mục biểu đồ trực quan hóa
 │       ├── confusion_matrix_best.png    # Ma trận nhầm lẫn
 │       ├── feature_importance.png       # Biểu đồ tầm quan trọng đặc trưng
@@ -130,7 +131,7 @@ python evaluate_all.py
 python tune_and_prune.py
 ```
 
-### 5. Khởi chạy Web Dashboard Giám sát Realtime
+### 5. Khởi chạy Web Dashboard mô phỏng mẫu từ tập test
 ```bash
 cd application
 python app.py
