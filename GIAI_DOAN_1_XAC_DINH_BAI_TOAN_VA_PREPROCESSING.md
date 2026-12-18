@@ -1,7 +1,7 @@
 # BÁO CÁO GIAI ĐOẠN 1: XÁC ĐỊNH BÀI TOÁN & TIỀN XỬ LÝ DỮ LIỆU
 ## Đề tài: Phân loại thiết bị IoT trong mạng Smart Home bằng Machine Learning
 **Môn học:** NT120 — Nhập môn Trí tuệ Nhân tạo cho Mạng máy tính và An toàn thông tin  
-**Bộ dữ liệu sử dụng:** UNSW Smart Home IoT Traffic Dataset (IEEE TMC 2018)
+**Bộ dữ liệu sử dụng:** UNSW Smart Home IoT Traffic Dataset (IEEE TMC 2019)
 
 ---
 
@@ -30,7 +30,7 @@ Trong các mạng gia đình thông minh (Smart Home) và mạng doanh nghiệp 
 ## 2. Khảo sát & Phân tích hiện trạng bộ dữ liệu thô (Raw Dataset)
 
 ### 2.1 Nguồn gốc dữ liệu
-Bộ dữ liệu được thu thập từ mô hình Smart Home Testbed thực tế của Đại học New South Wales (UNSW Sydney, Úc) trong công trình nghiên cứu công bố tại *IEEE Transactions on Mobile Computing (TMC 2018)*.
+Bộ dữ liệu được thu thập từ mô hình Smart Home Testbed thực tế của Đại học New South Wales (UNSW Sydney, Úc) trong công trình nghiên cứu công bố tại *IEEE Transactions on Mobile Computing (TMC 2019)*.
 - **Thư mục lưu trữ:** `dataset/`
 - **Tập tin:** Gồm 20 file CSV (tương ứng 20 ngày thu thập liên tục từ `16-09-23.csv` đến `16-10-12.csv`) và file ánh xạ `dataset/List_Of_Devices.txt`.
 
@@ -99,9 +99,9 @@ Thay vì sử dụng Random Sampling (vốn gây ra hiện tượng rò rỉ d�
   - Tổng số mẫu đặc trưng cửa sổ 10s: **52,509 mẫu**.
 
 > **Lý do lựa chọn Time-based Split:**
-> 1. Phản ánh đúng 100% kịch bản thực tế: Huấn luyện mô hình từ dữ liệu đã qua để dự đoán cho lưu lượng tương lai.
+> 1. Mô phỏng kịch bản huấn luyện trên dữ liệu quá khứ và đánh giá trên ngày tiếp theo; cách chia theo ngày không tự nó đảm bảo các mẫu độc lập thống kê.
 > 2. Đánh giá tính bền vững (Generalization) của mô hình trước sự thay đổi hành vi theo ngày của người dùng và thiết bị.
-> 3. Tuyệt đối không để 2 cửa sổ 10s gần kề nhau bị chia một nửa vào Train, một nửa vào Test.
+> 3. Chia theo ngày tránh trộn ngẫu nhiên các cửa sổ thời gian liền kề giữa Train và Test.
 
 ### Bước 4: Chuẩn hóa đặc trưng & Mã hóa nhãn
 1. **Chuẩn hóa giá trị số (`StandardScaler`):**
