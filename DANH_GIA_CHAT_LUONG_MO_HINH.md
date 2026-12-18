@@ -45,7 +45,7 @@ Các số dưới đây lấy từ `reports/imbalance_per_class_comparison.csv`;
 
 ### 2.2 Hiện tượng trôi dạt dữ liệu theo thời gian (Temporal Shift & Missing Classes)
 - Bộ dữ liệu mã hóa **21 lớp thiết bị** trên tập Train.
-- Nhưng vào ngày test độc lập `16-09-26`, có **3 thiết bị hoàn toàn không phát sinh lưu lượng** (ở trạng thái tắt, không mang về nhà, hoặc offline cả ngày):
+- Nhưng vào ngày test được giữ riêng theo thời gian `16-09-26`, có **3 thiết bị hoàn toàn không phát sinh lưu lượng** (ở trạng thái tắt, không mang về nhà, hoặc offline cả ngày):
   - `Laptop`: Train 1,068 mẫu $\rightarrow$ Test **0 mẫu**.
   - `Android Phone`: Train 302 mẫu $\rightarrow$ Test **0 mẫu**.
   - `Blipcare Blood Pressure meter`: Train 4 mẫu $\rightarrow$ Test **0 mẫu**.
@@ -105,7 +105,7 @@ Khi thầy cô đặt câu hỏi kiểm tra độ hiểu sâu, bạn có thể �
 ### ❓ Câu 2: "Tại sao nhóm lại dùng Time-based Split thay vì K-Fold Cross Validation hay Random Split? Chia ngẫu nhiên thì Macro F1 có cao hơn không?"
 > **Trả lời:**  
 > *"Dạ thưa Thầy/Cô:  
-> - Nhóm dùng **Time-based Split** để giữ ngày 26 làm test sau các ngày train, phù hợp hơn với dự đoán trên dữ liệu tương lai. Không có kết quả Random Split để so sánh nên không khẳng định điểm số của phương án đó.
+> - Benchmark ban đầu dùng **Time-based Split** với ngày 26 làm test sau ngày train; recheck ứng viên fit ngày 23–26 rồi dùng ngày 27 để chọn, và giữ ngày 28 làm test cuối. Không có kết quả Random Split để so sánh nên không khẳng định điểm số của phương án đó.
 > - Scaler được fit trên train ngày 23–25; vì ngày 25 cũng dùng làm validation khi tuning, validation chưa hoàn toàn độc lập ở bước tiền xử lý. Ngày test 26 vẫn không tham gia bước này."*
 
 ---
@@ -118,7 +118,7 @@ Khi thầy cô đặt câu hỏi kiểm tra độ hiểu sâu, bạn có thể �
 
 ### ❓ Câu 4: "Nếu phải triển khai trực tiếp trên Router mạng gia đình (OpenWrt / DD-WRT), nhóm sẽ chọn mô hình nào và tại sao?"
 > **Trả lời:**  
-> *"Nhóm chọn Decision Tree Top 8 làm ứng viên triển khai ở biên vì artifact hiện tại có dung lượng 278.1 KiB và đạt 96.03% Accuracy / 69.55% Macro F1 trên ngày test. Latency của artifact này chưa được đo lại trên CPU host hoặc router thật, nên chưa thể khẳng định tốc độ line-rate hay mức dùng RAM/CPU trên thiết bị đích."*
+> *"Artifact hiện tại là Decision Tree Top 8 (278.1 KiB). Trong lần so sánh trên ngày 27 sau khi fit ngày 23–26, Top 8 đạt Macro F1 69.79% và Balanced Accuracy 94.06%; Top 5 đạt 69.02% và 92.66%, đồng thời nhỏ hơn 48.1 KiB và Accuracy cao hơn 0.20 điểm. Nhóm chưa chốt ứng viên; ngày 27 chỉ dùng để chọn, còn ngày 28 cần giữ cho test cuối. Latency trên CPU host và router của artifact mới chưa được đo."*
 
 ## 🚀 5. Đề xuất Hướng Phát triển trong Tương lai (Future Enhancements)
 
