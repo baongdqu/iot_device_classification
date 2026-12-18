@@ -3,7 +3,7 @@
 **Môn học:** NT120 — Nhập môn Trí tuệ Nhân tạo cho Mạng máy tính và An toàn thông tin  
 **Sản phẩm:** Ứng viên mô hình Edge và Web Dashboard mô phỏng phân loại lưu lượng IoT
 
-> Các Macro F1 dưới đây được tính trên 21 nhãn cố định theo metadata. Ngày test 26 được giữ riêng; scaler được fit trên toàn bộ train ngày 23–25 nên validation ngày 25 chưa hoàn toàn độc lập ở bước tiền xử lý.
+> Các Macro F1 dưới đây được tính trên 21 nhãn cố định theo metadata. Kết quả ngày 26 thuộc benchmark ban đầu (train 23–25); scaler của lần đó đã fit trên ngày 25 nên validation ngày 25 chưa hoàn toàn độc lập ở bước tiền xử lý. Recheck ứng viên fit ngày 23–26 và dùng ngày 27 để chọn; giữ ngày 28 cho test cuối sau khi chốt mô hình.
 
 ---
 
@@ -19,13 +19,15 @@ Kết quả validation ngày `16-09-25.csv` được lưu tại [reports/feature
 | Bộ đặc trưng | Số lượng | RF Acc | RF Macro F1 | DT Acc | DT Macro F1 | Thời gian fit DT |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
 | Full 15 | 15 | 97.57% | 74.81% | 97.05% | 71.23% | 0.236s |
-| **Top 8** ⭐ | **8** | **97.27%** | **72.75%** | **96.30%** | **68.45%** | **0.171s** |
+| Top 8 (artifact hiện tại, đã đánh giá) | 8 | 97.27% | 72.75% | 96.30% | 68.45% | 0.171s |
 | Top 5 | 5 | 97.33% | 72.49% | 96.69% | 70.07% | 0.140s |
 
 Top 8 hiện tại gồm: `size_max`, `size_mean`, `size_std`, `size_min`, `byte_count`, `byte_rate`, `out_ratio`, `iat_approx`.
 
-#### Đánh giá cuối trên tập test độc lập
-Ngày `16-09-26.csv` được giữ riêng cho đánh giá cuối. Nguồn: [reports/hyperparameter_tuning_final_test_results.csv](reports/hyperparameter_tuning_final_test_results.csv).
+Top 5 có điểm Decision Tree validation ngày 25 cao hơn Top 8 (96.69% / 70.07% so với 96.30% / 68.45%) dù dùng ít đặc trưng hơn. Nhóm chưa chốt ứng viên Edge.
+
+#### Đánh giá cuối trên ngày test được giữ riêng theo thời gian
+Ngày `16-09-26.csv` được giữ riêng cho đánh giá cuối; một số tổ hợp đặc trưng–nhãn vẫn lặp lại giữa các ngày. Nguồn: [reports/hyperparameter_tuning_final_test_results.csv](reports/hyperparameter_tuning_final_test_results.csv).
 
 | Mô hình đã tuning | Accuracy | Macro F1 |
 | :--- | :---: | :---: |
@@ -34,6 +36,16 @@ Ngày `16-09-26.csv` được giữ riêng cho đánh giá cuối. Nguồn: [rep
 | **Decision Tree Top 8 Edge** | **96.03%** | **69.55%** |
 
 Artifact Edge Top 8 hiện tại có dung lượng **278.1 KiB**. Độ trễ CPU host của artifact này chưa được đo lại; độ trễ trên router đích cũng chưa được đo.
+
+#### So sánh ứng viên trên ngày chọn 27/09
+Hai ứng viên được fit trên ngày 23–26, với scaler fit riêng trên phần train. Ngày 27 có 51.733 mẫu và 17/21 lớp xuất hiện.
+
+| Ứng viên | Accuracy | Macro F1 (21 lớp) | Macro F1 (17 lớp có mặt) | Balanced Accuracy | Kích thước |
+| :--- | ---: | ---: | ---: | ---: | ---: |
+| Top 5 | 97.07% | 69.02% | 85.25% | 92.66% | 288.0 KiB |
+| Top 8 | 96.87% | 69.79% | 86.21% | 94.06% | 336.1 KiB |
+
+Top 8 cao hơn 0.77 điểm Macro F1 cố định và 1.40 điểm Balanced Accuracy; Top 5 cao hơn 0.20 điểm Accuracy và nhỏ hơn 48.1 KiB. Ngày 27 là ngày chọn ứng viên, chưa phải test cuối; cần thống nhất tiêu chí và giữ ngày 28 cho đánh giá cuối.
 
 
 ---
@@ -48,7 +60,7 @@ Mã nguồn nằm trong thư mục `application/`; dashboard lấy mẫu ngẫu 
 
 ### Các tính năng chính của Ứng dụng:
 1. **Lựa chọn Chế độ Triển khai Kép (Dual-Deployment Switch):**
-   - ⚡ **Ứng viên Edge Top 8:** artifact 278.1 KiB, đạt 96.03% Accuracy / 69.55% Macro F1 trên test. Chưa đo latency trên artifact hiện tại hoặc router.
+   - ⚡ **Artifact Edge hiện tại — Top 8:** 278.1 KiB, đạt 96.03% Accuracy / 69.55% Macro F1 trên test. Đây chưa phải lựa chọn Edge cuối cùng; latency chưa đo lại trên artifact hiện tại hoặc router.
    - 🌲 **Mô hình máy chủ (Random Forest / XGBoost):** có các điểm benchmark khác nhau; calibration xác suất chưa được đánh giá.
 2. **Tự động Lập danh mục Thiết bị (Automatic Device Inventory):**
    - Phân loại các cửa sổ 10 giây lấy từ tập test; đây chưa phải kiểm kê thiết bị đang kết nối trực tiếp.
@@ -67,7 +79,7 @@ Mã nguồn nằm trong thư mục `application/`; dashboard lấy mẫu ngẫu 
 ## 3. Thảo luận & Hướng phát triển (Mục 8 Đề cương NT120)
 
 ### 3.1 Đóng góp của Đồ án
-1. **Đánh giá theo thời gian:** Áp dụng **Time-based Split**; ngày 26 không được dùng để huấn luyện hoặc chọn cấu hình. Tuy vậy, scaler fit trên train ngày 23–25 nên validation ngày 25 chưa hoàn toàn độc lập ở bước tiền xử lý.
+1. **Đánh giá theo thời gian:** Trong benchmark ban đầu, ngày 26 được giữ khỏi quá trình huấn luyện và chọn cấu hình. Recheck ứng viên sau đó dùng ngày 26 làm train và ngày 27 làm ngày chọn; ngày 28 được giữ cho test cuối. Scaler benchmark ban đầu fit trên ngày 23–25 nên validation ngày 25 chưa hoàn toàn độc lập ở bước tiền xử lý.
 2. **Khung đánh giá đa chiều:** Xây dựng đầy đủ 2 mô hình cơ sở (Floor Baseline + Linear Baseline) và 5 mô hình nâng cao, đo đạc cả chỉ số học thuật (Macro F1) lẫn chỉ số kỹ thuật mạng (Latency, Throughput, RAM).
 3. **Sản phẩm hoàn chỉnh:** Không chỉ dừng lại ở file Jupyter Notebook, đồ án đã đóng gói thành **Ứng dụng Web Dashboard thực tế** phục vụ quản trị mạng Smart Home.
 
