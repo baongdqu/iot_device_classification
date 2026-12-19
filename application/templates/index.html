@@ -46,7 +46,7 @@
                 <div class="metric-info">
                     <span class="metric-label">Loại thiết bị dự đoán</span>
                     <h2 id="unique-devices" class="metric-value">--</h2>
-                    <span class="metric-hint">Khớp với 21 lớp thiết bị</span>
+                    <span class="metric-hint">Khớp với {{ num_classes }} lớp thiết bị</span>
                 </div>
             </div>
 
@@ -75,10 +75,9 @@
             <div class="control-group">
                 <label for="model-select"><strong>Mô hình Triển khai:</strong></label>
                 <select id="model-select" class="custom-select">
-                    <option value="edge_top8" selected>🚀 Decision Tree Top 8 — Edge candidate (278.1 KiB, Test 96.03% Acc, 69.55% Macro F1 / 21 nhãn; latency chưa đo lại)</option>
-                    <option value="decision_tree">⚡ Decision Tree Full 15 — CPU host 0.12 µs/mẫu, 294 KB, 97.53% Acc</option>
-                    <option value="random_forest">🌲 Random Forest — CPU host 5.54 µs/mẫu, 97.87% Acc</option>
-                    <option value="xgboost">🏆 XGBoost — CPU host 5.76 µs/mẫu, 97.78% Acc, 76.49% Macro F1 / 21 nhãn</option>
+                    {% for m in model_options %}
+                    <option value="{{ m.id }}" {% if m.id == 'edge_top8' %}selected{% endif %}>{{ m.name }}</option>
+                    {% endfor %}
                 </select>
             </div>
 
