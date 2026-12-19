@@ -27,6 +27,7 @@ wheels/
 # Virtual environments
 venv/
 .venv/
+.venv-1/
 env/
 ENV/
 env.bak/
@@ -38,3 +39,8 @@ venv.bak/
 .DS_Store
 Thumbs.db
 
+# Large ML artifacts (>100 MB, exceed GitHub file size limit)
+models/random_forest.joblib
+models/best_model.joblib
+models/random_forest_tuned_full15.joblib
+models/knn_k5.joblib
