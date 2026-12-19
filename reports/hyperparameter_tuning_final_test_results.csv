@@ -1,4 +1,4 @@
-Model,Test day,Accuracy (%),Macro F1 (%),Final fit time (s)
-Tuned Random Forest Full 15,16-09-26.csv,97.16,75.19,2.373
-Tuned Decision Tree Full 15,16-09-26.csv,96.38,70.54,0.337
-Tuned Decision Tree Top 8 Edge,16-09-26.csv,96.03,69.55,0.27
+Model,Test days,Accuracy (%),Macro F1 (%),Final fit time (s)
+Tuned Random Forest Full 15,"16-10-11.csv, 16-10-12.csv",97.02,55.37,138.451
+Tuned Decision Tree Full 15,"16-10-11.csv, 16-10-12.csv",96.22,53.64,6.415
+Tuned Decision Tree Top 8 Edge,"16-10-11.csv, 16-10-12.csv",95.67,54.37,1.6

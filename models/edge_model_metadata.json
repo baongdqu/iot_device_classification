@@ -2,47 +2,45 @@
     "num_features": 8,
     "selected_features": [
         "size_max",
-        "size_mean",
-        "size_std",
         "size_min",
-        "byte_count",
+        "size_mean",
+        "has_http_https",
+        "size_std",
         "byte_rate",
-        "out_ratio",
-        "iat_approx"
+        "tcp_ratio",
+        "udp_ratio"
     ],
     "scaled_columns": [
         "size_max_scaled",
-        "size_mean_scaled",
-        "size_std_scaled",
         "size_min_scaled",
-        "byte_count_scaled",
+        "size_mean_scaled",
+        "has_http_https_scaled",
+        "size_std_scaled",
         "byte_rate_scaled",
-        "out_ratio_scaled",
-        "iat_approx_scaled"
+        "tcp_ratio_scaled",
+        "udp_ratio_scaled"
     ],
-    "macro_f1_label_count": 21,
+    "macro_f1_label_count": 28,
     "macro_f1_definition": "Macro F1 over all device labels from dataset_metadata.json; labels absent from y_true and y_pred score zero",
-    "validation_day": "16-09-25.csv",
-    "validation_accuracy": 96.3,
-    "validation_macro_f1": 68.45,
-    "test_day": "16-09-26.csv",
-    "test_accuracy": 96.03,
-    "test_macro_f1": 69.55,
-    "file_size_kb": 278.0634765625,
+    "validation_days": [
+        "16-10-09.csv",
+        "16-10-10.csv"
+    ],
+    "validation_accuracy": 97.72,
+    "validation_macro_f1": 53.35,
+    "test_days": [
+        "16-10-11.csv",
+        "16-10-12.csv"
+    ],
+    "test_accuracy": 95.67,
+    "test_macro_f1": 54.37,
+    "file_size_kb": 1375.93,
     "best_params": {
-        "min_samples_split": 2,
-        "min_samples_leaf": 10,
-        "max_features": 0.8,
-        "max_depth": 15,
+        "min_samples_split": 20,
+        "min_samples_leaf": 1,
+        "max_features": null,
+        "max_depth": null,
         "criterion": "entropy",
-        "class_weight": "balanced"
-    },
-    "cpu_benchmark": {
-        "note": "Host CPU batch benchmark (warm-up 5 runs, 30 repeats on 52,509 test samples). Not measured on target OpenWrt/Raspberry Pi router hardware.",
-        "mean_us_per_sample": 0.2962,
-        "median_us_per_sample": 0.2982,
-        "p95_us_per_sample": 0.3251,
-        "throughput_samples_per_sec": 3376097,
-        "dt_full15_mean_us_per_sample": 0.3324
+        "class_weight": null
     }
 }
