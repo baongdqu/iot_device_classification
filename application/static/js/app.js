@@ -22,8 +22,9 @@ function initCharts() {
             datasets: [{
                 data: [],
                 backgroundColor: [
-                    "#3b82f6", "#10b981", "#f59e0b", "#8b5cf6", 
-                    "#ec4899", "#06b6d4", "#64748b", "#f97316"
+                    "#3b82f6", "#10b981", "#f59e0b", "#8b5cf6",
+                    "#ec4899", "#06b6d4", "#64748b", "#f97316",
+                    "#eab308"
                 ],
                 borderWidth: 0,
                 hoverOffset: 4
