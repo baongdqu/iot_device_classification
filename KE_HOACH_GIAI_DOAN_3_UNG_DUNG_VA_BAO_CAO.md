@@ -56,13 +56,12 @@ Xây dựng ứng dụng **IoT Smart Inventory & Traffic Monitor Dashboard** (b�
    - Đảm bảo notebook chạy từ đầu đến cuối qua `Restart & Run All` mà không có lỗi.
 2. **Đối chiếu Checklist tự đánh giá (Mục 12 của đề cương):**
    - [x] Có baseline rõ ràng (DummyClassifier + Logistic Regression).
-    - [x] Có test theo thời gian riêng (Time-based Split); lưu ý scaler đã fit trên ngày 23–25 nên validation ngày 25 chưa độc lập hoàn toàn ở bước tiền xử lý.
+   - [x] Có test theo thời gian riêng (**Time-based Split 16 / 2 / 2 ngày** trên 20 ngày liên tục); `StandardScaler` chỉ fit trên 16 ngày Train nên Validation & Test hoàn toàn độc lập ở bước tiền xử lý.
    - [x] Đánh giá đa chiều với F1-score và Confusion Matrix.
    - [x] Cố định random seed (SEED=42).
-   - [x] So sánh Top 5/Top 8 bằng lần fit ngày 23–26 và ngày chọn 27; kết quả lưu trong `reports/edge_candidate_recheck_day27.csv`.
-   - [ ] Chốt ưu tiên giữa Macro F1/Balanced Accuracy và Accuracy/kích thước; đánh giá ứng viên đã chọn trên ngày 28.
+   - [x] Đã đồng bộ báo cáo Markdown, `slides/index.html`, dashboard động (28 lớp / 9 nhóm Category) và xóa các file artifact cũ từ lần chạy 3 ngày.
 3. **Chuẩn bị Dàn ý Slide Thuyết trình (Mục 13 của đề cương):**
-   - Bố cục 10-12 slides chuẩn cho buổi báo cáo đồ án trước giảng viên.
+   - Bố cục 12 slides chuẩn cho buổi báo cáo đồ án trước giảng viên.
 
 ---
 
@@ -70,6 +69,6 @@ Xây dựng ứng dụng **IoT Smart Inventory & Traffic Monitor Dashboard** (b�
 
 | Giai đoạn | Trọng tâm | Trạng thái | Sản phẩm chính |
 | :---: | :--- | :---: | :--- |
-| **Giai đoạn 1** | **Xác định bài toán & Tiền xử lý dữ liệu** | ✅ **ĐÃ XONG** | `preprocess.py`, `train.csv` (160k dòng), `test.csv` (52k dòng), Time-based Split, `scaler.joblib`. |
-| **Giai đoạn 2** | **Huấn luyện, Đánh giá & So sánh mô hình** | ✅ **ĐÃ XONG** | `evaluate_all.py`, 2 Baselines + 5 ML Models (full-dataset KNN), Benchmark table, Confusion Matrix, Feature Importance. |
-| **Giai đoạn 3** | **Tối ưu hóa, Ứng dụng Demo & Báo cáo** | ⚠️ **Còn xác minh** | Recheck ngày 27 đã so sánh Top 5/Top 8; lựa chọn Edge chưa chốt. Cần đánh giá ứng viên đã chọn trên ngày 28, chạy lại notebook, rà soát tài liệu và kiểm tra endpoint dashboard sau chỉnh sửa. |
+| **Giai đoạn 1** | **Xác định bài toán & Tiền xử lý dữ liệu** | ✅ **ĐÃ XONG** | `preprocess.py`, `train.csv` (`983,062`), `val.csv` (`103,386`), `test.csv` (`86,930`), Time-based Split 16/2/2, `scaler.joblib`. |
+| **Giai đoạn 2** | **Huấn luyện, Đánh giá & So sánh mô hình** | ✅ **ĐÃ XONG** | `evaluate_all.py`, 2 Baselines + 5 ML Models, Benchmark table (RF `96.97%` Acc / `56.23%` F1 28 nhãn / `87.46%` 18 lớp có mặt), Confusion Matrix, Feature Importance. |
+| **Giai đoạn 3** | **Tối ưu hóa, Ứng dụng Demo & Báo cáo** | ✅ **ĐÃ XONG** | `tune_and_prune.py` (Edge Top 8: `95.67%` Acc, `1.34 MB`), `application/` động (28 lớp / 9 Category), báo cáo Markdown & `slides/index.html`. |
