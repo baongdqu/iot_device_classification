@@ -62,7 +62,7 @@ os.makedirs(FIGURES_DIR, exist_ok=True)
 os.makedirs(MODELS_DIR, exist_ok=True)
 
 RANDOM_STATE = 42
-TARGET_TASK = "device_label"  # "device_label" (21 classes) hoặc "category_label" (8 classes)
+TARGET_TASK = "device_label"  # "device_label" (28 classes) hoặc "category_label" (9 classes)
 
 
 def load_data():

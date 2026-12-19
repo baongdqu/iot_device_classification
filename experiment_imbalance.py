@@ -2,8 +2,8 @@
 Experiment: Addressing Extreme Class Imbalance (Time-based Split)
 ================================================================
 Compares default vs balanced class/sample weighting on the exact same
-time-based split (Train: 16-09-23..25, Test: 16-09-26) WITHOUT altering
-the held-out test distribution. Also evaluates 8-class Category-level
+time-based split (Train: 16-09-23..16-10-08, Test: 16-10-11..12) WITHOUT altering
+the held-out test distribution. Also evaluates Category-level
 classification as a complementary view.
 
 Outputs:
