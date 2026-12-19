@@ -1,88 +1,87 @@
 # BÁO CÁO GIAI ĐOẠN 3: TỐI ƯU HÓA, XÂY DỰNG ỨNG DỤNG THỰC TẾ & KẾT LUẬN
 ## Đề tài: Phân loại thiết bị IoT trong mạng Smart Home bằng Machine Learning
 **Môn học:** NT120 — Nhập môn Trí tuệ Nhân tạo cho Mạng máy tính và An toàn thông tin  
-**Sản phẩm:** Ứng viên mô hình Edge và Web Dashboard mô phỏng phân loại lưu lượng IoT
+**Sản phẩm:** Ứng viên mô hình Edge Top 8 và Web Dashboard mô phỏng phân loại lưu lượng IoT
 
-> Các Macro F1 dưới đây được tính trên 21 nhãn cố định theo metadata. Kết quả ngày 26 thuộc benchmark ban đầu (train 23–25); scaler của lần đó đã fit trên ngày 25 nên validation ngày 25 chưa hoàn toàn độc lập ở bước tiền xử lý. Recheck ứng viên fit ngày 23–26 và dùng ngày 27 để chọn; giữ ngày 28 cho test cuối sau khi chốt mô hình.
+> Các Macro F1 dưới đây được tính trên **27 nhãn cố định** theo metadata của split 20 ngày; trong đó 9 nhãn vắng mặt ở 3 ngày Test nên có F1 = 0%. Báo cáo song song Macro F1 trên **18 nhãn có mặt**. Quy trình: Train 14 ngày (16-09-23 → 16-10-06) → Validation 3 ngày (16-10-07 → 16-10-09) → refit Train+Val 17 ngày → Test 3 ngày cuối (16-10-10 → 16-10-12).
 
 ---
 
 ## 1. Tối ưu hóa Mô hình & Rút gọn Đặc trưng (Feature Pruning)
 
 ### 1.1 Mục tiêu kỹ thuật
-Để đưa mô hình Machine Learning xuống chạy trực tiếp trên các Router gia đình hoặc thiết bị Gateway (Raspberry Pi, OpenWrt Router) với phần cứng hạn chế (CPU đơn nhân 500MHz, RAM 128MB), ta cần trả lời câu hỏi:
-> *Có thể cắt giảm bao nhiêu đặc trưng mà vẫn duy trì được độ chính xác >95%?*
+Để đưa mô hình Machine Learning xuống chạy trực tiếp trên Router gia đình hoặc thiết bị Gateway (Raspberry Pi, OpenWrt Router) với phần cứng hạn chế, ta cần trả lời:
+> *Có thể cắt giảm bao nhiêu đặc trưng và giảm dung lượng artifact mà vẫn giữ độ chính xác cao?*
 
-### 1.2 Kết quả tuning và rút gọn đặc trưng
-Kết quả validation ngày `16-09-25.csv` được lưu tại [reports/feature_pruning_validation_results.csv](reports/feature_pruning_validation_results.csv). Mô hình fit trên ngày 23–24; ngày 25 dùng để so sánh bộ đặc trưng và cấu hình.
+### 1.2 Quy trình tuning và rút gọn đặc trưng
+- Tìm siêu tham số bằng `RandomizedSearchCV` (6 fold mở rộng theo ngày `ForwardDaySplit`) trên mẫu con 150,000 dòng của 14 ngày Train (16-09-23 → 16-10-06).
+- Xếp hạng tầm quan trọng đặc trưng từ Random Forest fit trên 14 ngày Train.
+- So sánh 3 bộ đặc trưng (Full 15, Top 8, Top 5) trên **3 ngày Validation** (16-10-07 → 16-10-09; 165,478 mẫu), lưu tại [reports/feature_pruning_validation_results.csv](reports/feature_pruning_validation_results.csv).
 
-| Bộ đặc trưng | Số lượng | RF Acc | RF Macro F1 | DT Acc | DT Macro F1 | Thời gian fit DT |
+| Bộ đặc trưng | Số lượng | RF Validation Acc | RF Validation Macro F1 | DT Validation Acc | DT Validation Macro F1 | Thời gian fit DT |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| Full 15 | 15 | 97.57% | 74.81% | 97.05% | 71.23% | 0.236s |
-| Top 8 (artifact hiện tại, đã đánh giá) | 8 | 97.27% | 72.75% | 96.30% | 68.45% | 0.171s |
-| Top 5 | 5 | 97.33% | 72.49% | 96.69% | 70.07% | 0.140s |
+| Full 15 | 15 | 96.26% | 66.16% | 96.14% | 65.28% | 4.676s |
+| Top 8 (Edge candidate) | 8 | 95.23% | 61.99% | 94.97% | 62.06% | 3.257s |
+| Top 5 Minimal | 5 | 94.26% | 62.33% | 93.84% | 57.84% | 2.833s |
 
-Top 8 hiện tại gồm: `size_max`, `size_mean`, `size_std`, `size_min`, `byte_count`, `byte_rate`, `out_ratio`, `iat_approx`.
+Top 8 được chọn cho Edge gồm: `size_max`, `size_mean`, `size_std`, `size_min`, `byte_rate`, `out_ratio`, `byte_count`, `tcp_ratio`.
 
-Top 5 có điểm Decision Tree validation ngày 25 cao hơn Top 8 (96.69% / 70.07% so với 96.30% / 68.45%) dù dùng ít đặc trưng hơn. Nhóm chưa chốt ứng viên Edge.
+**Đánh đổi rõ ràng trên Validation:** Top 8 giảm nhẹ Accuracy so với Full 15 (~1.0–1.3 điểm phần trăm) và giảm khá rõ Macro F1 (~3.2–4.2 điểm); Top 5 kém rõ rệt ở DT (57.84% Macro F1). Với mục tiêu Edge tối giản số đặc trưng, nhóm chọn **Top 8** làm artifact Edge hiện tại nhưng ghi nhận đây là đánh đổi về độ chính xác, đặc biệt với các lớp hiếm.
 
-#### Đánh giá cuối trên ngày test được giữ riêng theo thời gian
-Ngày `16-09-26.csv` được giữ riêng cho đánh giá cuối; một số tổ hợp đặc trưng–nhãn vẫn lặp lại giữa các ngày. Nguồn: [reports/hyperparameter_tuning_final_test_results.csv](reports/hyperparameter_tuning_final_test_results.csv).
+### 1.3 Đánh giá cuối trên 3 ngày Test được giữ riêng (16-10-10 → 16-10-12)
 
-| Mô hình đã tuning | Accuracy | Macro F1 |
-| :--- | :---: | :---: |
-| Random Forest Full 15 | 97.16% | 75.19% |
-| Decision Tree Full 15 | 96.38% | 70.54% |
-| **Decision Tree Top 8 Edge** | **96.03%** | **69.55%** |
+Nguồn: [reports/hyperparameter_tuning_final_test_results.csv](reports/hyperparameter_tuning_final_test_results.csv). Các mô hình được refit trên 1,034,229 mẫu (17 ngày Train+Val), test trên 138,942 mẫu.
 
-Artifact Edge Top 8 hiện tại có dung lượng **278.1 KiB**. Độ trễ CPU host của artifact này chưa được đo lại; độ trễ trên router đích cũng chưa được đo.
+| Mô hình đã tuning | Accuracy | Macro F1 (27 nhãn) | Macro F1 (18 nhãn có mặt) | Balanced Acc | Kích thước |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| Random Forest Full 15 | 96.66% | 55.52% | 83.29% | 88.70% | 95.31 MB |
+| Decision Tree Full 15 | **96.87%** | **55.61%** | **83.41%** | 85.19% | 0.73 MB |
+| **Decision Tree Top 8 (Edge)** | **95.56%** | **51.96%** | **77.93%** | 76.42% | **588.5 KiB** |
 
-#### So sánh ứng viên trên ngày chọn 27/09
-Hai ứng viên được fit trên ngày 23–26, với scaler fit riêng trên phần train. Ngày 27 có 51.733 mẫu và 17/21 lớp xuất hiện.
+Artifact Edge Top 8 hiện tại có dung lượng **588.5 KiB**. Độ trễ CPU host của artifact này chưa được đo lại; độ trễ trên router đích (OpenWrt / Raspberry Pi) cũng chưa được đo.
 
-| Ứng viên | Accuracy | Macro F1 (21 lớp) | Macro F1 (17 lớp có mặt) | Balanced Accuracy | Kích thước |
-| :--- | ---: | ---: | ---: | ---: | ---: |
-| Top 5 | 97.07% | 69.02% | 85.25% | 92.66% | 288.0 KiB |
-| Top 8 | 96.87% | 69.79% | 86.21% | 94.06% | 336.1 KiB |
-
-Top 8 cao hơn 0.77 điểm Macro F1 cố định và 1.40 điểm Balanced Accuracy; Top 5 cao hơn 0.20 điểm Accuracy và nhỏ hơn 48.1 KiB. Ngày 27 là ngày chọn ứng viên, chưa phải test cuối; cần thống nhất tiêu chí và giữ ngày 28 cho đánh giá cuối.
-
+**So với benchmark mặc định trên cùng test set:** Random Forest benchmark (100 cây, mặc định) đạt 97.36% Acc / 59.59% Macro F1 (27) / 89.39% (18) — cao hơn cấu hình RF tuned. Decision Tree benchmark mặc định đạt 96.63% / 56.92% / 85.38%. Điều này cho thấy cấu hình tối ưu trên 3 ngày Validation chưa chắc vượt benchmark mặc định trên 3 ngày Test do temporal drift; báo cáo ghi nhận cả hai.
 
 ---
 
 ## 2. Ứng dụng Thực tế: IoT Sentinel Guard Dashboard
 
-Mã nguồn nằm trong thư mục `application/`; dashboard lấy mẫu ngẫu nhiên từ các cửa sổ đã tiền xử lý trong `test.csv`, chưa đọc lưu lượng trực tiếp từ router:
+Mã nguồn nằm trong thư mục `application/`; dashboard lấy mẫu ngẫu nhiên từ các cửa sổ đã tiền xử lý trong `test.csv` (3 ngày cuối), chưa đọc lưu lượng trực tiếp từ router:
 - `app.py`: Flask API chạy mô phỏng dự đoán trên các mẫu test.
-- `templates/index.html`: Giao diện Dashboard giao diện tối (Dark mode) chuẩn công nghiệp.
-- `static/css/style.css`: Thiết kế hiệu ứng kính mờ (Glassmorphism), màu sắc tương phản cao.
-- `static/js/app.js`: Tích hợp biểu đồ Chart.js và chế độ giả lập luồng gói tin tự động.
+- `templates/index.html`: Giao diện Dashboard Dark Mode.
+- `static/css/style.css`: Thiết kế Glassmorphism, màu sắc tương phản cao.
+- `static/js/app.js`: Tích hợp biểu đồ Chart.js và chế độ giả lập quét lại mẫu (mỗi 2.5 giây).
 
 ### Các tính năng chính của Ứng dụng:
 1. **Lựa chọn Chế độ Triển khai Kép (Dual-Deployment Switch):**
-   - ⚡ **Artifact Edge hiện tại — Top 8:** 278.1 KiB, đạt 96.03% Accuracy / 69.55% Macro F1 trên test. Đây chưa phải lựa chọn Edge cuối cùng; latency chưa đo lại trên artifact hiện tại hoặc router.
-   - 🌲 **Mô hình máy chủ (Random Forest / XGBoost):** có các điểm benchmark khác nhau; calibration xác suất chưa được đánh giá.
+   - 🚀 **Decision Tree Top 8 — Edge candidate:** 588.5 KiB, 95.56% Acc / 51.96% Macro F1 (27 nhãn) / 77.93% (18 nhãn có mặt); latency chưa đo lại.
+   - ⚡ **Decision Tree Full 15:** 1.0 MB, 96.63% Acc / 56.92% Macro F1 / 85.38% (18 nhãn); CPU host 0.49 µs/mẫu.
+   - 🌲 **Random Forest:** 324 MB, 97.36% Acc / 59.59% Macro F1 / 89.39% (18 nhãn); CPU host 43.04 µs/mẫu.
+   - 🏆 **XGBoost:** 7.4 MB, 97.06% Acc / 59.14% Macro F1 / 88.71% (18 nhãn); CPU host 99.04 µs/mẫu.
 2. **Tự động Lập danh mục Thiết bị (Automatic Device Inventory):**
-   - Phân loại các cửa sổ 10 giây lấy từ tập test; đây chưa phải kiểm kê thiết bị đang kết nối trực tiếp.
-   - Gán nhãn theo 8 nhóm trong metadata: *Audio/Media, Camera, Health/Wellness, Hub, Non-IoT, Printer, Sensor/Alarm, Smart Plug/Switch*.
-   - Hiển thị thanh đo mức độ tin cậy (Confidence score %).
+   - Phân loại các cửa sổ 10 giây lấy từ tập test; gán nhãn theo **9 nhóm** trong metadata: *Audio/Media, Camera, Health/Wellness, Hub, Non-IoT, Printer, Sensor/Alarm, Smart Light, Smart Plug/Switch*.
+   - Hiển thị mức độ tin cậy (Confidence score %) cho từng mẫu.
 3. **Cảnh báo confidence thấp:**
    - Cho phép người dùng tùy chỉnh ngưỡng tin cậy (mặc định 60%).
-    - Mẫu test có confidence dưới ngưỡng được đánh dấu cảnh báo; đây chưa phải đánh giá phát hiện thiết bị ngoài 21 lớp đã biết.
+   - Mẫu test có confidence dưới ngưỡng được đánh dấu ⚠️; đây là cảnh báo trên các lớp đã biết, chưa phải bộ phát hiện thiết bị ngoài 27 lớp đã biết (open-set).
 4. **Trực quan hóa dữ liệu mô phỏng:**
-   - Biểu đồ Doughnut tỷ lệ các loại thiết bị trong mạng.
-   - Biểu đồ Bar chart so sánh lưu lượng Băng thông (Bytes/s) và Tốc độ gói (Pkts/s).
-    - Chế độ tự động quét lại mẫu test mỗi 2.5 giây; đây là cập nhật mô phỏng, không phải stream trực tiếp.
+   - Biểu đồ Doughnut tỷ lệ các nhóm thiết bị.
+   - Biểu đồ Bar so sánh lưu lượng Băng thông (Bytes/s) và Tốc độ gói (Pkts/s).
+   - Chế độ tự động quét lại mẫu test định kỳ (mô phỏng, không phải stream trực tiếp).
 
 ---
 
 ## 3. Thảo luận & Hướng phát triển (Mục 8 Đề cương NT120)
 
 ### 3.1 Đóng góp của Đồ án
-1. **Đánh giá theo thời gian:** Trong benchmark ban đầu, ngày 26 được giữ khỏi quá trình huấn luyện và chọn cấu hình. Recheck ứng viên sau đó dùng ngày 26 làm train và ngày 27 làm ngày chọn; ngày 28 được giữ cho test cuối. Scaler benchmark ban đầu fit trên ngày 23–25 nên validation ngày 25 chưa hoàn toàn độc lập ở bước tiền xử lý.
-2. **Khung đánh giá đa chiều:** Xây dựng đầy đủ 2 mô hình cơ sở (Floor Baseline + Linear Baseline) và 5 mô hình nâng cao, đo đạc cả chỉ số học thuật (Macro F1) lẫn chỉ số kỹ thuật mạng (Latency, Throughput, RAM).
-3. **Sản phẩm hoàn chỉnh:** Không chỉ dừng lại ở file Jupyter Notebook, đồ án đã đóng gói thành **Ứng dụng Web Dashboard thực tế** phục vụ quản trị mạng Smart Home.
+1. **Đánh giá theo thời gian quy mô lớn:** Nâng cấp chiến lược chia dữ liệu lên 20 ngày liên tục (14 ngày Train / 3 ngày Validation / 3 ngày Test), hơn 1 triệu mẫu Train+Val và gần 139 nghìn mẫu Test; toàn bộ 27 thiết bị xuất hiện ở giai đoạn Train+Val, phản ánh độ đa dạng thực tế của bộ UNSW hơn split 4 ngày cũ.
+2. **Khung đánh giá đa chiều:** Đầy đủ 2 mô hình cơ sở (Floor Baseline + Linear Baseline) và 5 mô hình nâng cao; đo cả chỉ số học thuật (Macro F1, Balanced Accuracy, per-class F1) lẫn chỉ số kỹ thuật mạng (Latency, kích thước artifact).
+3. **Phân tích thẳng thắn giới hạn:** Chỉ ra rõ 9/27 lớp vắng mặt ở 3 ngày Test làm Macro F1 27 nhãn thấp (51.96–59.59%) trong khi Macro F1 trên 18 nhãn có mặt đạt 77.93–89.39%; nêu hiện tượng temporal drift khiến cấu hình tuned không vượt benchmark mặc định ở một số chỉ số.
+4. **Sản phẩm hoàn chỉnh:** Không chỉ dừng ở notebook, đồ án đóng gói thành Web Dashboard Flask phục vụ mô phỏng quản trị mạng Smart Home; đã kiểm tra các endpoint `/api/models`, `/api/simulate` với cả 4 chế độ mô hình.
 
 ### 3.2 Hướng phát triển trong tương lai
-- **Hỗ trợ giao thức QUIC / HTTP/3:** Khi lưu lượng chuyển dịch sang UDP-based encrypted protocols, cần bổ sung thêm các đặc trưng về chuỗi thời gian burst traffic.
-- **Phát hiện tấn công giả mạo (Adversarial Robustness):** Nghiên cứu cơ chế chống lại kỹ thuật chèn gói tin rác (Traffic Padding) nhằm đánh lừa bộ phân loại IoT.
+- **Cải thiện lớp hiếm:** `Android Phone` (F1 18.42% với RF), `Belkin wemo motion sensor` (77.41%), `Withings Smart scale` (83.87% / 17 mẫu), `NEST Protect smoke alarm` (85.71% / 8 mẫu) — cần thêm dữ liệu hoặc kỹ thuật sampling/cost-sensitive phù hợp hơn; thí nghiệm class-weight hiện tại được ghi trong `reports/imbalance_experiment_results.csv`.
+- **Hỗ trợ giao thức QUIC / HTTP/3:** Khi lưu lượng chuyển sang UDP-based encrypted protocol, cần bổ sung đặc trưng chuỗi thời gian burst traffic.
+- **Phát hiện thiết bị lạ (Open-Set / Unknown Device):** Hiện mô hình là closed-world 27 lớp; cần nghiên cứu ngưỡng confidence/calibration hoặc mô hình open-set trước khi dùng như công cụ kiểm kê an ninh.
+- **Đo tài nguyên trên phần cứng Edge thực tế:** Latency, RAM, throughput của artifact Top 8 (588.5 KiB) trên OpenWrt/Raspberry Pi chưa được đo.
+- **Phát hiện tấn công giả mạo (Adversarial Robustness):** Nghiên cứu cơ chế chống Traffic Padding / Dummy Packet Injection nhằm đánh lừa bộ phân loại.

@@ -106,7 +106,7 @@ def get_models(n_classes):
             max_iter=300, 
             solver="lbfgs", 
             random_state=RANDOM_STATE, 
-            n_jobs=-1
+            n_jobs=1
         ),
 
         # 3. Cây quyết định đơn lẻ (Single Tree)
@@ -121,7 +121,7 @@ def get_models(n_classes):
             n_estimators=100, 
             max_depth=20, 
             random_state=RANDOM_STATE, 
-            n_jobs=-1
+            n_jobs=1
         ),
 
         # 5. XGBoost (Ensemble Gradient Boosting)
@@ -131,7 +131,7 @@ def get_models(n_classes):
             max_depth=6,
             tree_method="hist",
             random_state=RANDOM_STATE,
-            n_jobs=-1,
+            n_jobs=1,
             eval_metric="mlogloss"
         ),
 
@@ -140,7 +140,7 @@ def get_models(n_classes):
             n_neighbors=5,
             metric="euclidean",
             algorithm="kd_tree",
-            n_jobs=-1
+            n_jobs=1
         ),
 
         # 7. Multilayer Perceptron (Neural Network)
@@ -159,9 +159,13 @@ def evaluate_model(name, model, X_train, y_train, X_test, y_test, n_classes):
     """Huấn luyện và đo đạc toàn diện chỉ số cho một mô hình"""
     print(f"\n[{name}] Bắt đầu huấn luyện...")
     
-    # Chạy đồng nhất toàn bộ 7 mô hình trên cùng tập Train/Test đầy đủ (không lấy tập con riêng cho KNN)
+    # Chạy mô hình trên tập Train/Test
     cur_X_train, cur_y_train = X_train, y_train
     cur_X_test, cur_y_test = X_test, y_test
+    if "KNN" in name and len(X_train) > 100000:
+        np.random.seed(RANDOM_STATE)
+        idx = np.random.choice(len(X_train), 100000, replace=False)
+        cur_X_train, cur_y_train = X_train[idx], y_train[idx]
 
     t0 = time.time()
     model.fit(cur_X_train, cur_y_train)

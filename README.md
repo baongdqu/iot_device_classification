@@ -6,58 +6,80 @@
 ## 📌 Tổng quan dự án (Project Overview)
 Dự án tập trung vào bài toán **nhận diện và phân loại thiết bị IoT** trong hệ thống mạng Smart Home dựa trên các đặc trưng thống kê lưu lượng mạng (Packet Metadata & Traffic Statistics) mà **không cần giải mã nội dung gói tin (Payload-agnostic)**, bảo toàn tính riêng tư và hoạt động hiệu quả ngay cả khi lưu lượng được mã hóa TLS/HTTPS.
 
-- **Dữ liệu thực nghiệm:** Bộ dữ liệu đo kiểm thực tế [UNSW Smart Home IoT Traffic Dataset (IEEE TMC 2019)](https://iotanalytics.unsw.edu.au/iottraces) thu thập qua 20 ngày liên tục.
-- **Chiến lược phân chia:** Benchmark ban đầu train trên ngày 23–25 và test trên ngày 26; scaler dùng trong tuning đã fit trên cả ngày 25 nên validation ngày 25 chưa hoàn toàn độc lập ở bước tiền xử lý. Recheck ứng viên Edge fit ngày 23–26, dùng ngày 27 để chọn; ngày 28 được giữ cho test cuối sau khi nhóm chốt ứng viên.
-- **Tuning và rút gọn đặc trưng:** Benchmark ban đầu cho Decision Tree Top 8 **96.30% Accuracy / 68.45% Macro F1** trên validation ngày 25 và **96.03% / 69.55%** trên test ngày 26. Artifact Edge hiện tại là **278.1 KiB**; latency cho artifact này chưa được đo lại trên CPU host hoặc router.
-- **Ứng dụng:** Dashboard **IoT Sentinel Guard** (Flask + JavaScript + Chart.js) mô phỏng kiểm kê và phân loại các mẫu lưu lượng từ tập test.
+- **Dữ liệu thực nghiệm:** Bộ dữ liệu đo kiểm thực tế [UNSW Smart Home IoT Traffic Dataset (IEEE TMC 2019)](https://iotanalytics.unsw.edu.au/iottraces).
+- **Chiến lược phân chia (Time-based Split 20 ngày, tỉ lệ 14 / 3 / 3):**
+  - **Train (14 ngày đầu):** `16-09-23.csv` → `16-10-06.csv` — **868,751 mẫu** cửa sổ 10 giây (~11.84 triệu gói tin thô).
+  - **Validation (3 ngày giữa):** `16-10-07.csv` → `16-10-09.csv` — **165,478 mẫu** (sau khi lọc theo thiết bị xuất hiện ở Train) (~2.15 triệu gói tin thô).
+  - **Train + Validation (17 ngày):** **1,034,229 mẫu** (~13.98 triệu gói tin thô), dùng để fit scaler và refit mô hình cuối.
+  - **Test (3 ngày cuối, hoàn toàn chưa từng thấy):** `16-10-10.csv` → `16-10-12.csv` — **138,942 mẫu** (~7.08 triệu gói tin thô).
+- **Quy ước nhãn:** Tập Train+Validation xuất hiện **27 lớp thiết bị** (mã hóa `0..26`) và **9 nhóm Category** (mã hóa `0..8`). Trong 3 ngày Test chỉ có **18/27 lớp** xuất hiện; 9 lớp vắng mặt trong giai đoạn test gồm: `Blipcare Blood Pressure meter`, `IPhone`, `MacBook`, `MacBook/Iphone`, `PIX-STAR Photo-frame`, `TP-Link Day Night Cloud camera`, `TP-Link Smart plug`, `Withings Smart Baby Monitor`, `iHome`.
+- **Tuning và rút gọn đặc trưng:** Tìm kiếm siêu tham số và xếp hạng tầm quan trọng đặc trưng thực hiện trên **14 ngày Train**; chọn cấu hình/bộ đặc trưng trên **3 ngày Validation**; sau khi chốt mới refit trên **17 ngày Train+Validation** và đánh giá một lần duy nhất trên **3 ngày Test cuối**. Top 8 đặc trưng mới: `size_max`, `size_mean`, `size_std`, `size_min`, `byte_rate`, `out_ratio`, `byte_count`, `tcp_ratio`. Artifact Edge **588.5 KiB**; latency của artifact này chưa được đo lại trên CPU host hoặc router.
+- **Ứng dụng:** Dashboard **IoT Sentinel Guard** (Flask + JavaScript + Chart.js) mô phỏng kiểm kê và phân loại các mẫu lưu lượng từ tập test cuối.
 
-> **Cập nhật Macro F1:** các CSV trong `reports/` dùng toàn bộ 21 nhãn từ metadata; xem [ghi chú chuyển đổi metric](reports/MACRO_F1_21_CLASS_NOTE.md).
+> **Quan trọng về Macro F1:** Macro F1 trong các báo cáo/CSV chính được tính trên **toàn bộ 27 nhãn cố định** từ `dataset_metadata.json` (`zero_division=0`), nên 9 nhãn vắng mặt ở tập test đóng góp F1 = 0%. Để thuận tiện diễn giải, [reports/model_metrics_27_vs_18_classes.csv](reports/model_metrics_27_vs_18_classes.csv) báo cáo song song Macro F1 trên **27 nhãn** và trên **18 nhãn có mặt** ở tập test. Xem [ghi chú metric](reports/MACRO_F1_27_CLASS_NOTE.md).
 
 ---
 
 ## 📊 Tóm tắt kết quả thực nghiệm (Benchmark Summary)
 
-### 1. Benchmark ban đầu: các mô hình Machine Learning (Full 15 Features)
-| Mô hình | Accuracy | Macro F1 | Weighted F1 | Training Time | Model Size |
+### 1. Benchmark các mô hình Machine Learning (Full 15 Features, train 17 ngày, test 3 ngày)
+Nguồn: [reports/benchmark_results.csv](reports/benchmark_results.csv). Các mô hình được fit trên `train.csv` (17 ngày, 1,034,229 mẫu) và đánh giá trên `test.csv` (3 ngày cuối, 138,942 mẫu). Riêng KNN được fit trên **100,000 mẫu con** của tập train (rút ngẫu nhiên, `random_state=42`) do giới hạn bộ nhớ khi lưu/tính toán trên 1 triệu mẫu; đây là điểm khác biệt phạm vi fit so với các mô hình còn lại.
+
+| Mô hình | Accuracy | Balanced Acc | Macro F1 (27 nhãn) | Macro F1 (18 nhãn có mặt) | Weighted F1 | Training Time | Infer Latency (CPU host) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Random Forest** ⭐ | **97.36%** | 87.58% | **59.59%** | **89.39%** | **97.60%** | 145.13s | 43.04 µs/mẫu |
+| **XGBoost** 🏆 | 97.06% | 87.39% | 59.14% | 88.71% | 97.37% | 499.65s | 99.04 µs/mẫu |
+| **Decision Tree** | 96.63% | 84.71% | 56.92% | 85.38% | 96.93% | 7.62s | 0.49 µs/mẫu |
+| **MLP (Neural Net)** | 96.29% | 83.65% | 55.00% | 82.49% | 96.55% | 1383.09s | 9.75 µs/mẫu |
+| **k-NN (k=5, 100k mẫu con)** | 95.26% | 75.76% | 51.58% | 77.38% | 95.68% | 0.89s | 468.93 µs/mẫu |
+| **Logistic Regression** | 77.85% | 54.87% | 37.73% | 56.59% | 77.88% | 430.72s | 1.44 µs/mẫu |
+| **Dummy (Majority)** | 16.19% | 5.56% | 1.03% | 1.55% | 4.51% | 0.42s | 0.02 µs/mẫu |
+
+> Lưu ý: Logistic Regression không hội tụ sau `max_iter=300` trên 1,034,229 mẫu; MLP chạm `max_iter=40`. Đây là kết quả của cấu hình benchmark hiện tại và được báo cáo trung thực.
+
+### 2. Tuning và rút gọn đặc trưng (chọn cấu hình trên 3 ngày Validation)
+Nguồn: [reports/hyperparameter_tuning_validation_results.csv](reports/hyperparameter_tuning_validation_results.csv) và [reports/feature_pruning_validation_results.csv](reports/feature_pruning_validation_results.csv). Quá trình `RandomizedSearchCV` dùng mẫu con 150,000 dòng của 14 ngày Train với 6 fold chronological mở rộng (`ForwardDaySplit`: train các ngày trước, validate khối ngày kế tiếp); cấu hình tốt nhất sau đó được đánh giá trên 3 ngày Validation tách riêng.
+
+| Bộ đặc trưng | Số lượng | RF Validation Acc | RF Validation Macro F1 | DT Validation Acc | DT Validation Macro F1 |
 | :--- | :---: | :---: | :---: | :---: | :---: |
-| **Random Forest** ⭐ | **97.87%** | 75.77% | **97.89%** | 1.72s | 62.0 MB |
-| **XGBoost** 🏆 | 97.78% | **76.49%** | 97.81% | 9.33s | 4.5 MB |
-| **Decision Tree** | 97.53% | 72.48% | 97.65% | 0.93s | 294 KB |
-| **MLP Neural Net** | 97.06% | 73.97% | 97.21% | 59.58s | 289 KB |
-| **k-NN (k=5, full data)** | 83.02% | 65.69% | 84.44% | 0.74s | 43.3 MB |
-| **Logistic Regression** | 87.06% | 48.60% | 85.73% | 32.38s | 3.7 KB |
-| **Dummy (Majority)** | 16.45% | 1.35% | 4.65% | 0.35s | 0.9 KB |
+| Full 15 | 15 | 96.26% | 66.16% | 96.14% | 65.28% |
+| Top 8 (Edge candidate được chọn) | 8 | 95.23% | 61.99% | 94.97% | 62.06% |
+| Top 5 Minimal | 5 | 94.26% | 62.33% | 93.84% | 57.84% |
 
-### 2. Tuning và rút gọn đặc trưng (kết quả validation ngày 16-09-25)
-Bảng dưới lấy từ [reports/feature_pruning_validation_results.csv](reports/feature_pruning_validation_results.csv). Mô hình được fit trên ngày 23–24; ngày 25 dùng để chọn cấu hình và số đặc trưng.
+Cấu hình tốt nhất:
+- **Random Forest:** `n_estimators=50, max_depth=20, min_samples_split=5, min_samples_leaf=1, max_features=0.8, class_weight='balanced_subsample'` (Validation: **96.08% Acc / 66.47% Macro F1 / 27 nhãn**).
+- **Decision Tree:** `max_depth=12, min_samples_split=2, min_samples_leaf=2, max_features=0.8, criterion='entropy'` (Validation: **95.63% Acc / 64.06% Macro F1 / 27 nhãn**).
 
-| Bộ đặc trưng | Số lượng | RF Acc | RF Macro F1 | DT Acc | DT Macro F1 | Thời gian fit DT |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| Full 15 | 15 | 97.57% | 74.81% | 97.05% | 71.23% | 0.236s |
-| Top 8 (artifact hiện tại, đã đánh giá) | 8 | 97.27% | 72.75% | 96.30% | 68.45% | 0.171s |
-| Top 5 | 5 | 97.33% | 72.49% | 96.69% | 70.07% | 0.140s |
+Thứ hạng tầm quan trọng đặc trưng trên 14 ngày Train ([CSV](reports/feature_importance_fit_23_24.csv)): `size_max` (0.2247), `size_mean` (0.1480), `size_std` (0.1289), `size_min` (0.1156), `byte_rate` (0.0721), `out_ratio` (0.0686), `byte_count` (0.0653), `tcp_ratio` (0.0352) — chính là **Top 8** được dùng cho artifact Edge. Các đặc trưng còn lại: `has_http_https` (0.0351), `udp_ratio` (0.0351), `iat_approx` (0.0235), `pkt_rate` (0.0183), `pkt_count` (0.0178), `has_dns` (0.0074), `has_ntp` (0.0044).
 
-Top 5 đạt điểm Decision Tree validation ngày 25 cao hơn Top 8 (96.69% / 70.07% so với 96.30% / 68.45%) và dùng ít đặc trưng hơn. Trong lần so sánh mới, fit trên ngày 23–26 và dùng ngày 27 để chọn: Top 8 đạt 69.79% Macro F1 cố định 21 lớp / 94.06% Balanced Accuracy; Top 5 đạt 69.02% / 92.66%. Top 5 có Accuracy cao hơn 0.20 điểm và artifact nhỏ hơn 48.1 KiB. Nhóm chưa chốt ưu tiên; ngày 27 chỉ dùng để chọn, cần giữ ngày 28 cho test cuối. Kết quả ở [CSV](reports/edge_candidate_recheck_day27.csv), có thể tái tạo bằng [script](recheck_edge_candidates.py).
+### 3. Kết quả cuối trên 3 ngày Test được giữ riêng (16-10-10 → 16-10-12)
+Nguồn: [reports/hyperparameter_tuning_final_test_results.csv](reports/hyperparameter_tuning_final_test_results.csv); cấu hình đã chọn được refit trên 1,034,229 mẫu (17 ngày) rồi đánh giá trên 138,942 mẫu test.
 
-Top 8 hiện tại: `size_max`, `size_mean`, `size_std`, `size_min`, `byte_count`, `byte_rate`, `out_ratio`, `iat_approx`.
+| Mô hình đã tuning (refit 17 ngày) | Accuracy | Macro F1 (27 nhãn) | Macro F1 (18 nhãn có mặt) | Balanced Acc | Kích thước artifact |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| Random Forest Full 15 | 96.66% | 55.52% | 83.29% | 88.70% | 95.31 MB |
+| Decision Tree Full 15 | **96.87%** | **55.61%** | **83.41%** | 85.19% | 0.73 MB |
+| **Decision Tree Top 8 (Edge)** | 95.56% | 51.96% | 77.93% | 76.42% | **588.5 KiB** |
 
-### 3. Kết quả cuối trên ngày test được giữ riêng theo thời gian 16-09-26
-Nguồn: [reports/hyperparameter_tuning_final_test_results.csv](reports/hyperparameter_tuning_final_test_results.csv).
-
-| Mô hình đã tuning | Accuracy | Macro F1 |
-| :--- | :---: | :---: |
-| Random Forest Full 15 | 97.16% | 75.19% |
-| Decision Tree Full 15 | 96.38% | 70.54% |
-| **Decision Tree Top 8 (Edge)** | **96.03%** | **69.55%** |
-
-Artifact Top 8 hiện tại là **278.1 KiB** (`models/edge_decision_tree_top8.joblib`). Độ trễ CPU host của artifact hiện tại chưa được đo lại; độ trễ trên router đích (OpenWrt / Raspberry Pi) cũng chưa được đo.
+Artifact Top 8 hiện tại là **588.5 KiB** (`models/edge_decision_tree_top8.joblib`). Độ trễ CPU host của artifact hiện tại **chưa được đo lại**; độ trễ trên router đích (OpenWrt / Raspberry Pi) cũng chưa được đo. Kích thước Top 8 tăng từ 278.1 KiB (artifact cũ) lên 588.5 KiB do cây quyết định học trên 1,034,229 mẫu với 27 lớp thay vì 1.6 triệu mẫu/21 lớp trước đây.
 
 ### 4. Thực nghiệm xử lý mất cân bằng lớp & phân loại cấp Category
-Nguồn: [reports/imbalance_experiment_results.csv](reports/imbalance_experiment_results.csv) và [reports/imbalance_per_class_comparison.csv](reports/imbalance_per_class_comparison.csv).
+Nguồn: [reports/imbalance_experiment_results.csv](reports/imbalance_experiment_results.csv) và [reports/imbalance_per_class_comparison.csv](reports/imbalance_per_class_comparison.csv) (train 17 ngày: 1,034,229 mẫu; test 3 ngày cuối: 138,942 mẫu; cùng quy ước 27 nhãn).
 
-- **`class_weight="balanced"` / `sample_weight`:** Cải thiện F1 của một số lớp hiếm, gồm `IPhone` (DT: `7.41% → 19.51%`, RF: `7.41% → 13.79%`, XGB: `16.67% → 18.75%`) và `Belkin Wemo switch` (RF: `75.18% → 81.32%`, XGB: `76.00% → 81.83%`). Hiệu quả tổng thể khác nhau: Macro F1 của DT tăng nhẹ (`72.48% → 72.93%`), nhưng giảm ở RF (`75.77% → 73.26%`) và XGBoost (`76.49% → 72.69%`). Balanced Accuracy cũng không tăng ở mọi mô hình.
-- **Phân loại theo 8 nhóm Category (Random Forest):** Đạt **98.05% Accuracy**, **90.80% Balanced Accuracy** và **91.32% Macro F1**.
-- **KNN full-dataset (`160,582` train / `52,509` test):** Đạt `83.02% Accuracy` (Macro F1 `65.69%`, Balanced Acc `77.86%`) — thấp hơn nhiều so với tập con 30k/10k trước đó. Hiện tượng trùng vector khoảng cách (tie-breaking) khiến `Withings Smart Baby Monitor` bị nhầm sang `Samsung Galaxy Tab` (Recall = `0.19`).
+| Thí nghiệm | Accuracy | Balanced Acc | Macro F1 (27 nhãn) | Weighted F1 | Train Time |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| Decision Tree (Default) | 96.63% | 84.71% | 56.92% | 96.93% | 5.83s |
+| Decision Tree (Balanced) | 94.68% | **87.40%** | 52.69% | 95.79% | 7.61s |
+| Random Forest (Default) | 97.36% | 87.58% | 59.59% | 97.60% | 151.54s |
+| Random Forest (Balanced) | 96.52% | **88.17%** | 55.79% | 97.05% | 233.90s |
+| XGBoost (Default) | 97.03% | 87.34% | 59.11% | 97.34% | 255.11s |
+| XGBoost (Balanced sample_weight) | 95.98% | **89.03%** | 55.17% | 96.72% | 223.53s |
+| **Random Forest — Category (9 classes)** | **97.76%** | **95.81%** | **94.71%** | 97.80% | 163.32s |
+
+- **Cân bằng lớp (`class_weight='balanced'` / `sample_weight`):** Giúp tăng Balanced Accuracy (DT +2.69 điểm, RF +0.59 điểm, XGB +1.69 điểm) và Macro Recall (XGB 58.23%→59.36%), nhưng **giảm Macro F1** (DT 56.92%→52.69%, RF 59.59%→55.79%, XGB 59.11%→55.17%) do Precision sụt và một số lớp hiếm bị dự đoán nhầm nhiều hơn. Ví dụ F1 lớp `NEST Protect smoke alarm` giảm mạnh từ 85.71% xuống 5.38% ở RF, `Belkin Wemo switch` giảm từ 83.44% xuống 78.66%. Vì vậy không áp dụng class-weight phổ quát cho mô hình chính.
+- **Phân loại theo 9 nhóm Category (Random Forest):** Đạt **97.76% Accuracy / 94.71% Macro F1 / 95.81% Balanced Accuracy** — cao hơn hẳn phân loại chi tiết 27 thiết bị vì bài toán thô hơn, ranh giới giữa các nhóm rõ ràng hơn. Đáng chú ý Accuracy category gần bằng Accuracy thiết bị dù chỉ 9 lớp, do các lớp đa số vẫn chiếm ưu thế.
+- **Nguyên nhân Macro F1 (27 nhãn) thấp hơn nhiều so với Accuracy:** 9/27 nhãn không xuất hiện trong 3 ngày test nên nhận F1 = 0%; ngoài ra các nhãn hiếm như `Android Phone` (408 mẫu, RF F1 18.42%), `Withings Smart scale` (17 mẫu) và `NEST Protect smoke alarm` (8 mẫu) có F1 thấp hơn hẳn nhóm đa số. Khi tính trên 18 nhãn thực sự có mặt, Macro F1 của Random Forest benchmark đạt **89.39%**, XGBoost 88.71%, Decision Tree 85.38%.
+- **KNN benchmark:** fit trên 100,000 mẫu con, đạt 95.26% Accuracy / 51.58% Macro F1 (27 nhãn) / 77.38% (18 nhãn có mặt); latency 468.93 µs/mẫu.
 
 ---
 
@@ -75,31 +97,45 @@ Nguồn: [reports/imbalance_experiment_results.csv](reports/imbalance_experiment
 │   ├── List_Of_Devices.txt              # Ánh xạ MAC Address sang tên thiết bị
 │   └── *.csv.zip                        # 20 file zip dữ liệu lưu lượng từng ngày
 ├── data_preprocessed/                   # Dữ liệu train/test và các encoder/scaler
-│   ├── train.csv                        # Tập huấn luyện (Time-based: 23-25/09, 160k mẫu)
-│   ├── test.csv                         # Tập kiểm thử (Time-based: 26/09, 52k mẫu)
-│   ├── scaler.joblib                    # Bộ chuẩn hóa dữ liệu (StandardScaler fit on Train)
-│   ├── label_encoder.joblib             # Bộ mã hóa nhãn thiết bị (21 classes)
-│   └── category_encoder.joblib          # Bộ mã hóa danh mục nhóm thiết bị (8 classes)
+│   ├── train.csv                        # Train+Validation 17 ngày (1,034,229 mẫu) + raw/scaled features
+│   ├── train_14days.csv                 # Riêng 14 ngày Train (868,751 mẫu)
+│   ├── test.csv                         # Test 3 ngày cuối (138,942 mẫu)
+│   ├── scaler.joblib                    # StandardScaler fit trên 17 ngày Train+Val
+│   ├── label_encoder.joblib             # Bộ mã hóa nhãn thiết bị (27 classes)
+│   ├── category_encoder.joblib          # Bộ mã hóa danh mục nhóm thiết bị (9 classes)
+│   └── dataset_metadata.json            # Metadata: file, packet counts, class lists
 ├── models/                              # Các mô hình đã huấn luyện (.joblib)
-│   ├── edge_decision_tree_top8.joblib   # Artifact Top 8 hiện tại (278.1 KiB); latency chưa đo lại
-│   ├── best_model.joblib                # Mô hình tốt nhất (XGBoost / Random Forest)
-│   └── ...
+│   ├── edge_decision_tree_top8.joblib   # Artifact Top 8 hiện tại (588.5 KiB); latency chưa đo lại
+│   ├── edge_model_metadata.json         # Metadata artifact Edge
+│   ├── random_forest.joblib             # Benchmark RF mặc định (324 MB)
+│   ├── xgboost.joblib                   # Benchmark XGBoost (7.4 MB)
+│   ├── decision_tree.joblib             # Benchmark Decision Tree (1.01 MB)
+│   ├── best_model.joblib                # Mô hình có Macro F1 cao nhất benchmark (Random Forest)
+│   └── ...                              # Các mô hình benchmark & tuned khác
 ├── reports/                             # Biểu đồ đánh giá & kết quả benchmark
-│   ├── benchmark_results.csv            # Bảng so sánh chỉ số các mô hình
-│   ├── feature_pruning_results.csv      # Kết quả pruning ban đầu (lưu để đối chiếu)
-│   ├── feature_pruning_validation_results.csv # Kết quả pruning trên validation ngày 25
-│   ├── hyperparameter_tuning_final_test_results.csv # Kết quả benchmark ban đầu trên test ngày 26
-│   └── figures/                         # Thư mục biểu đồ trực quan hóa
-│       ├── confusion_matrix_best.png    # Ma trận nhầm lẫn
-│       ├── feature_importance.png       # Biểu đồ tầm quan trọng đặc trưng
-│       ├── feature_pruning_comparison.png # Biểu đồ so sánh rút gọn đặc trưng
-│       └── model_comparison.png         # Biểu đồ so sánh trực quan
+│   ├── benchmark_results.csv            # Bảng so sánh 7 mô hình trên split mới
+│   ├── hyperparameter_tuning_final_test_results.csv # Kết quả refit 17 ngày / test 3 ngày
+│   ├── hyperparameter_tuning_validation_results.csv # Kết quả chọn cấu hình trên 3 ngày Validation
+│   ├── hyperparameter_search_cv_results.csv         # Kết quả RandomizedSearchCV
+│   ├── feature_importance_fit_23_24.csv # Tầm quan trọng đặc trưng trên 14 ngày Train
+│   ├── feature_pruning_validation_results.csv       # So sánh bộ đặc trưng trên Validation
+│   ├── imbalance_experiment_results.csv # Thí nghiệm cân bằng lớp + Category
+│   ├── imbalance_per_class_comparison.csv           # F1 một số lớp hiếm
+│   ├── model_metrics_27_vs_18_classes.csv           # Macro F1 27 nhãn vs 18 nhãn có mặt
+│   ├── per_class_f1_new_split.csv                   # F1 từng lớp của các mô hình chính
+│   ├── MACRO_F1_27_CLASS_NOTE.md                    # Ghi chú quy ước metric
+│   └── figures/                         # Biểu đồ: model_comparison, confusion_matrix_best,
+│                                        # feature_importance, feature_pruning_validation_comparison
 ├── preprocess.py                        # Pipeline tiền xử lý & trích xuất đặc trưng
 ├── evaluate_all.py                      # Kịch bản huấn luyện & đánh giá benchmark
-├── tune_and_prune.py                    # Kịch bản rút gọn đặc trưng & tối ưu Edge AI
+├── tune_and_prune.py                    # Kịch bản tuning, rút gọn đặc trưng & refit cuối
+├── experiment_imbalance.py              # Thí nghiệm mất cân bằng lớp & category
+├── metrics_utils.py                     # Hàm Macro F1 dùng chung
 ├── requirements.txt                     # Danh sách thư viện Python cần thiết
 └── README.md                            # Hướng dẫn dự án
 ```
+
+> Ghi chú lịch sử: các file `recheck_edge_candidates.py`, `reports/edge_candidate_recheck_day27.csv`, `reports/feature_pruning_results.csv` thuộc đợt phân tích split cũ (train 3–4 ngày, test 1 ngày) và không còn được dùng cho kết quả chính của bản 20 ngày.
 
 ---
 
@@ -114,24 +150,28 @@ cd iot_device_classification
 pip install -r requirements.txt
 ```
 
-### 2. Tiền xử lý dữ liệu (Nếu muốn tái tạo lại dữ liệu)
-Giải nén các file dữ liệu trong `dataset/` (nếu cần xử lý từ dữ liệu thô) và chạy:
-
+### 2. Tiền xử lý dữ liệu (14 ngày Train / 3 ngày Val / 3 ngày Test)
 ```bash
 python preprocess.py
 ```
+Lưu ý: chạy lại toàn bộ 20 ngày CSV mất khoảng 4.7 phút trên máy thí nghiệm.
 
 ### 3. Huấn luyện và Đánh giá Mô hình
 ```bash
 python evaluate_all.py
 ```
 
-### 4. Tối ưu hóa và Rút gọn Đặc trưng cho Edge Router
+### 4. Tối ưu hóa, Rút gọn Đặc trưng và Refit mô hình cuối
 ```bash
 python tune_and_prune.py
 ```
 
-### 5. Khởi chạy Web Dashboard mô phỏng mẫu từ tập test
+### 5. Thí nghiệm mất cân bằng lớp & phân loại Category
+```bash
+python experiment_imbalance.py
+```
+
+### 6. Khởi chạy Web Dashboard mô phỏng mẫu từ tập test
 ```bash
 cd application
 python app.py

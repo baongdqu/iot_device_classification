@@ -1,6 +1,6 @@
 Device,Train Samples,Test Samples,Decision Tree (Default) F1 (%),Decision Tree (Balanced) F1 (%),Random Forest (Default) F1 (%),Random Forest (Balanced) F1 (%),XGBoost (Default) F1 (%),XGBoost (Balanced sample_weight) F1 (%)
-IPhone,14,26,7.41,19.51,7.41,13.79,16.67,18.75
-NEST Protect smoke alarm,13,5,6.25,44.44,75.0,44.44,75.0,14.63
-Withings Smart scale,21,8,93.33,88.89,85.71,75.0,94.12,88.89
-Belkin Wemo switch,2903,818,74.93,79.6,75.18,81.32,80.1,81.83
-Belkin wemo motion sensor,3077,969,79.2,76.38,82.11,78.59,77.8,78.57
+IPhone,55,0,0.0,0.0,0.0,0.0,0.0,0.0
+NEST Protect smoke alarm,77,8,57.14,5.3,85.71,5.38,80.0,5.43
+Withings Smart scale,123,17,61.54,25.0,83.87,77.78,84.85,66.67
+Belkin Wemo switch,15260,2521,82.2,78.39,83.44,78.66,82.15,77.59
+Belkin wemo motion sensor,17518,2607,75.75,76.01,77.41,65.79,75.38,62.2

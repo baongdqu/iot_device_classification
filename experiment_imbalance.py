@@ -1,10 +1,10 @@
 """
-Experiment: Addressing Extreme Class Imbalance (Time-based Split)
-================================================================
+Experiment: Addressing Extreme Class Imbalance (20-day Time-based Split)
+========================================================================
 Compares default vs balanced class/sample weighting on the exact same
-time-based split (Train: 16-09-23..25, Test: 16-09-26) WITHOUT altering
-the held-out test distribution. Also evaluates 8-class Category-level
-classification as a complementary view.
+time-based split (Train+Val: 14+3 days = 16-09-23..16-10-09, Test: 3 final days
+16-10-10..16-10-12) WITHOUT altering the held-out test distribution.
+Also evaluates 9-class Category-level classification as a complementary view.
 
 Outputs:
 - reports/imbalance_experiment_results.csv
@@ -81,8 +81,8 @@ def main():
     runs = [
         ("Decision Tree (Default)", DecisionTreeClassifier(max_depth=15, min_samples_split=10, random_state=RANDOM_STATE), None),
         ("Decision Tree (Balanced)", DecisionTreeClassifier(max_depth=15, min_samples_split=10, class_weight="balanced", random_state=RANDOM_STATE), None),
-        ("Random Forest (Default)", RandomForestClassifier(n_estimators=100, max_depth=20, random_state=RANDOM_STATE, n_jobs=-1), None),
-        ("Random Forest (Balanced)", RandomForestClassifier(n_estimators=100, max_depth=20, class_weight="balanced", random_state=RANDOM_STATE, n_jobs=-1), None),
+        ("Random Forest (Default)", RandomForestClassifier(n_estimators=100, max_depth=20, random_state=RANDOM_STATE, n_jobs=1), None),
+        ("Random Forest (Balanced)", RandomForestClassifier(n_estimators=100, max_depth=20, class_weight="balanced", random_state=RANDOM_STATE, n_jobs=1), None),
         ("XGBoost (Default)", XGBClassifier(n_estimators=100, learning_rate=0.1, max_depth=6, tree_method="hist", random_state=RANDOM_STATE, n_jobs=-1, eval_metric="mlogloss"), None),
         ("XGBoost (Balanced sample_weight)", XGBClassifier(n_estimators=100, learning_rate=0.1, max_depth=6, tree_method="hist", random_state=RANDOM_STATE, n_jobs=-1, eval_metric="mlogloss"), bal_weights),
     ]
@@ -99,13 +99,13 @@ def main():
         preds[name] = y_pred
         print(f"    -> Acc={row['Accuracy (%)']}% | BalAcc={row['Balanced Acc (%)']}% | Macro F1={row['Macro F1 (%)']}%")
 
-    # Complementary 8-class Category-level Random Forest
+    # Complementary 9-class Category-level Random Forest
     y_tr_cat = train_df["category_label"].to_numpy()
     y_te_cat = test_df["category_label"].to_numpy()
-    print("[*] Running Category-level Random Forest (8 classes)...")
+    print("[*] Running Category-level Random Forest (9 classes)...")
     cat_row, _ = evaluate(
-        "Random Forest — Category (8 classes)",
-        RandomForestClassifier(n_estimators=100, max_depth=20, random_state=RANDOM_STATE, n_jobs=-1),
+        "Random Forest — Category (9 classes)",
+        RandomForestClassifier(n_estimators=100, max_depth=20, random_state=RANDOM_STATE, n_jobs=1),
         X_train,
         y_tr_cat,
         X_test,

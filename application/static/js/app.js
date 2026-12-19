@@ -23,7 +23,7 @@ function initCharts() {
                 data: [],
                 backgroundColor: [
                     "#3b82f6", "#10b981", "#f59e0b", "#8b5cf6", 
-                    "#ec4899", "#06b6d4", "#64748b", "#f97316"
+                    "#ec4899", "#06b6d4", "#64748b", "#f97316", "#a855f7"
                 ],
                 borderWidth: 0,
                 hoverOffset: 4

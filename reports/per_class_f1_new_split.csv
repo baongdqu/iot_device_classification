@@ -1,0 +1,28 @@
+Device,Test Support,DT benchmark F1 (%),RF benchmark F1 (%),XGB benchmark F1 (%),RF tuned F1 (%),DT tuned full15 F1 (%),DT Top8 tuned F1 (%)
+Amazon Echo,15796,98.2,98.6,98.37,98.68,98.28,98.1
+Android Phone,408,17.28,18.42,17.71,28.88,10.5,12.05
+Belkin Wemo switch,2521,82.2,83.44,82.69,83.74,83.4,82.71
+Belkin wemo motion sensor,2607,75.75,77.41,76.47,77.89,77.64,73.03
+Blipcare Blood Pressure meter,0,0.0,0.0,0.0,0.0,0.0,0.0
+Dropcam,22496,99.87,99.93,99.9,99.75,99.87,99.67
+HP Printer,2660,97.99,98.68,98.68,98.63,98.25,96.4
+IPhone,0,0.0,0.0,0.0,0.0,0.0,0.0
+Insteon Camera,9439,99.07,99.46,99.45,99.47,99.2,99.14
+Laptop,3339,79.13,87.9,87.02,84.94,81.61,81.78
+Light Bulbs LiFX Smart Bulb,5227,99.22,99.53,99.66,99.26,99.39,88.63
+MacBook,0,0.0,0.0,0.0,0.0,0.0,0.0
+MacBook/Iphone,0,0.0,0.0,0.0,0.0,0.0,0.0
+NEST Protect smoke alarm,8,57.14,85.71,80.0,5.34,25.53,0.0
+Netatmo Welcome,12314,99.22,99.42,99.21,99.38,99.18,99.04
+Netatmo weather station,3737,98.71,99.69,99.6,97.71,99.64,99.07
+PIX-STAR Photo-frame,0,0.0,0.0,0.0,0.0,0.0,0.0
+Samsung Galaxy Tab,3694,81.08,84.86,82.14,78.23,79.54,74.71
+Samsung SmartCam,14318,98.38,99.46,99.39,98.87,99.1,98.87
+Smart Things,22494,99.52,99.53,99.5,99.42,99.5,99.25
+TP-Link Day Night Cloud camera,0,0.0,0.0,0.0,0.0,0.0,0.0
+TP-Link Smart plug,0,0.0,0.0,0.0,0.0,0.0,0.0
+Triby Speaker,5808,93.01,93.27,92.4,93.16,93.14,91.14
+Withings Aura smart sleep sensor,12059,99.52,99.81,99.72,99.8,99.59,99.23
+Withings Smart Baby Monitor,0,0.0,0.0,0.0,0.0,0.0,0.0
+Withings Smart scale,17,61.54,83.87,84.85,56.0,58.06,10.0
+iHome,0,0.0,0.0,0.0,0.0,0.0,0.0

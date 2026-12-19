@@ -20,9 +20,9 @@ Trong các mạng gia đình thông minh (Smart Home) và mạng doanh nghiệp 
 ### 1.2 Phát biểu bài toán chi tiết
 - **Dạng bài toán:** Học có giám sát (Supervised Learning) — Bài toán phân loại đa lớp (Multi-class Classification).
 - **Đầu vào (Input):** Chuỗi gói tin mạng thu thập được trên cổng Gateway của mạng LAN (gồm timestamp, kích thước gói tin, địa chỉ MAC, địa chỉ IP, protocol, cổng dịch vụ).
-- **Đầu ra (Output):** Nhãn nhận diện thiết bị, được thiết kế theo 3 mức độ phục vụ các ứng dụng thực tế khác nhau:
-  1. **Fine-grained Device Classification:** Nhận diện 21 nhãn thiết bị trong metadata, gồm 17 thiết bị IoT và 4 thiết bị Non-IoT (*Android Phone, IPhone, Laptop, Samsung Galaxy Tab*).
-  2. **Coarse-grained Category Classification:** Nhận diện 8 nhóm chức năng trong metadata: *Audio/Media, Camera, Health/Wellness, Hub, Non-IoT, Printer, Sensor/Alarm, Smart Plug/Switch*.
+- **Đầu ra (Output):** Nhãn nhận diện thiết bị, được thiết kế theo các mức độ phục vụ ứng dụng thực tế khác nhau:
+  1. **Fine-grained Device Classification:** Nhận diện **27 nhãn thiết bị** trong metadata của split 20 ngày (gồm các thiết bị IoT và nhóm thiết bị cá nhân/Non-IoT như *Android Phone, IPhone, Laptop, MacBook, Samsung Galaxy Tab, MacBook/Iphone*).
+  2. **Coarse-grained Category Classification:** Nhận diện **9 nhóm chức năng** trong metadata: *Audio/Media, Camera, Health/Wellness, Hub, Non-IoT, Printer, Sensor/Alarm, Smart Light, Smart Plug/Switch*.
   3. **Binary Identification:** Metadata cũng có nhãn `is_iot` để phân biệt IoT với Non-IoT; mô hình nhị phân chưa được đánh giá riêng trong benchmark hiện tại.
 
 ---
@@ -89,28 +89,34 @@ Thay vì học trên từng packet, dữ liệu của mỗi thiết bị đượ
 | 14 | `has_http_https`| Cờ nhị phân: Thiết bị có dùng web/API traffic (Port 80/443) hay không |
 | 15 | `has_ntp` | Cờ nhị phân: Thiết bị có đồng bộ thời gian mạng (Port 123) hay không |
 
-### Bước 3: Chiến lược phân chia Time-based Split (Chia theo trục thời gian)
-Thay vì sử dụng Random Sampling (vốn gây ra hiện tượng rò rỉ dữ liệu chuỗi thời gian - *Temporal Data Leakage*), đề tài lựa chọn chiến lược **Time-based Split**:
-- **Tập Train (Quá khứ):** Gồm 3 ngày đầu tiên liên tiếp (`16-09-23.csv`, `16-09-24.csv`, `16-09-25.csv`).
-  - Tổng số gói tin thô đã xử lý: **1,877,610 gói**.
-  - Tổng số mẫu đặc trưng cửa sổ 10s: **160,582 mẫu**.
-- **Tập Test (Tương lai):** Ngày kế tiếp (`16-09-26.csv`).
-  - Tổng số gói tin thô đã xử lý: **449,646 gói**.
-  - Tổng số mẫu đặc trưng cửa sổ 10s: **52,509 mẫu**.
+### Bước 3: Chiến lược phân chia Time-based Split 20 ngày (14 Train / 3 Validation / 3 Test)
+Thay vì sử dụng Random Sampling (vốn gây ra hiện tượng rò rỉ dữ liệu chuỗi thời gian - *Temporal Data Leakage*), đề tài lựa chọn chiến lược **Time-based Split** trên chuỗi 20 ngày liên tục (`16-09-23.csv` → `16-10-12.csv`), tỉ lệ **70% : 15% : 15%** theo số ngày:
 
-> **Lý do lựa chọn Time-based Split:**
-> 1. Mô phỏng kịch bản huấn luyện trên dữ liệu quá khứ và đánh giá trên ngày tiếp theo; cách chia theo ngày không tự nó đảm bảo các mẫu độc lập thống kê.
-> 2. Đánh giá tính bền vững (Generalization) của mô hình trước sự thay đổi hành vi theo ngày của người dùng và thiết bị.
-> 3. Chia theo ngày tránh trộn ngẫu nhiên các cửa sổ thời gian liền kề giữa Train và Test.
+- **Tập Train (14 ngày đầu):** `16-09-23.csv` → `16-10-06.csv`.
+  - Tổng số gói tin thô đã xử lý: **11,837,263 gói**.
+  - Tổng số mẫu đặc trưng cửa sổ 10s: **868,751 mẫu**.
+- **Tập Validation (3 ngày giữa):** `16-10-07.csv` → `16-10-09.csv`.
+  - Tổng số gói tin thô: **2,146,963 gói**.
+  - Số mẫu sau khi lọc theo thiết bị xuất hiện ở Train: **165,478 mẫu** (trước lọc: 165,685 mẫu).
+- **Tập Test (3 ngày cuối, hoàn toàn độc lập):** `16-10-10.csv` → `16-10-12.csv`.
+  - Tổng số gói tin thô: **7,076,828 gói**.
+  - Tổng số mẫu cửa sổ 10s: **138,942 mẫu**.
+- **Hợp nhất Train + Validation (17 ngày):** **1,034,229 mẫu** (~13,984,226 gói tin thô) — dùng để fit StandardScaler/Encoders và refit mô hình sau khi đã chọn cấu hình bằng Validation.
+
+> **Lý do lựa chọn Time-based Split 20 ngày:**
+> 1. Phản ánh đúng kịch bản triển khai: học từ quá khứ (14 ngày Train, tinh chỉnh trên 3 ngày Validation), đánh giá trên tương lai chưa từng xuất hiện (3 ngày Test cuối).
+> 2. 14 ngày Train đủ dài để bao phủ gần 2 tuần (chu kỳ ngày trong tuần và cuối tuần), tích lũy mẫu cho các thiết bị hiếm và mở rộng không gian nhãn lên 27 thiết bị.
+> 3. Tách Validation riêng khỏi Test giúp mọi quyết định chọn siêu tham số / bộ đặc trưng không nhìn thấy tập Test.
+> 4. So với split 4 ngày cũ (3 Train + 1 Test), quy mô dữ liệu Train+Val tăng gấp ~6.4 lần và Test tăng ~2.6 lần, nhưng cấu trúc thời gian vẫn không trộn lẫn giữa các tập.
 
 ### Bước 4: Chuẩn hóa đặc trưng & Mã hóa nhãn
 1. **Chuẩn hóa giá trị số (`StandardScaler`):**
-   $$\mu_{train}, \sigma_{train} = \text{Fit}(X_{train})$$
-   $$X_{train\_scaled} = \frac{X_{train} - \mu_{train}}{\sigma_{train}}, \quad X_{test\_scaled} = \frac{X_{test} - \mu_{train}}{\sigma_{train}}$$
-   *Lưu ý:* Scaler hiện được fit trên toàn bộ tập Train gồm các ngày 23–25 rồi áp dụng cho test ngày 26; dữ liệu test không tham gia fit scaler. Tuy nhiên, tuning dùng ngày 25 làm validation, nên thống kê của ngày này đã nằm trong scaler và validation chưa hoàn toàn độc lập ở bước tiền xử lý.
+   $$\mu_{train+val}, \sigma_{train+val} = \text{Fit}(X_{train+val})$$
+   $$X_{scaled} = \frac{X - \mu_{train+val}}{\sigma_{train+val}}$$
+   *Lưu ý:* Scaler được fit trên 17 ngày Train+Val (1,034,229 mẫu). Vì cùng dữ liệu Validation được dùng để chọn cấu hình, phép đo Validation chưa hoàn toàn độc lập ở bước chuẩn hóa; 3 ngày Test cuối không tham gia fit scaler hay tuning.
 2. **Mã hóa nhãn (`LabelEncoder`):**
-   - Mã hóa 21 nhãn thiết bị thành các giá trị số nguyên $0, 1, \dots, 20$.
-   - Mã hóa 8 danh mục chức năng thành các số nguyên $0, 1, \dots, 7$.
+   - Mã hóa **27 nhãn thiết bị** thành các giá trị số nguyên $0, 1, \dots, 26$.
+   - Mã hóa **9 danh mục chức năng** thành các số nguyên $0, 1, \dots, 8$.
 
 ---
 
@@ -120,12 +126,13 @@ Sau khi thực thi `preprocess.py`, toàn bộ kết quả chuẩn hóa đã đ�
 
 ```
 data_preprocessed/
-├── train.csv                # Tập huấn luyện (160,582 dòng, gồm cả raw và scaled features)
-├── test.csv                 # Tập kiểm tra tương lai (52,509 dòng)
-├── scaler.joblib            # StandardScaler đã fit sẵn để tái sử dụng
-├── label_encoder.joblib     # LabelEncoder chuyển đổi tên thiết bị
-├── category_encoder.joblib  # LabelEncoder chuyển đổi danh mục thiết bị
-└── dataset_metadata.json    # Metadata mô tả cấu trúc, thông số kỹ thuật và các lớp
+├── train.csv                # Train+Validation 17 ngày (1,034,229 dòng, raw + scaled)
+├── train_14days.csv         # Riêng 14 ngày Train (868,751 dòng)
+├── test.csv                 # 3 ngày Test cuối (138,942 dòng)
+├── scaler.joblib            # StandardScaler fit trên 17 ngày Train+Val
+├── label_encoder.joblib     # LabelEncoder 27 nhãn thiết bị
+├── category_encoder.joblib  # LabelEncoder 9 nhóm danh mục
+└── dataset_metadata.json    # Metadata mô tả cấu trúc, file, packet counts và các lớp
 ```
 
 ---

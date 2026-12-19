@@ -2,129 +2,130 @@
 ## Đề tài: Phân loại Thiết bị IoT trong mạng Smart Home bằng Machine Learning
 **Môn học:** NT120 — Nhập môn Trí tuệ Nhân tạo cho Mạng máy tính và An toàn thông tin  
 **Lớp:** NT120.R12 | **Đại học Công nghệ Thông tin (VNUHCM-UIT)**  
-**Sinh viên thực hiện:** Nguyễn Duy Quốc Bảo (23520119) & Nguyễn Thái Hùng (24520613)  
-**Ngày thực hiện:** 15/10/2026  
+**Sinh viên thực hiện:** Nguyễn Duy Quốc Bảo (23520119) & Nguyễn Thái Hùng (24520613)
 
 ---
 
-> Các kết quả tổng thể dưới đây lấy từ CSV hiện tại và dùng 21 nhãn cố định theo metadata. Ngày test 26 được giữ riêng; scaler đã fit trên ngày 23–25 nên validation ngày 25 chưa hoàn toàn độc lập ở bước tiền xử lý.
+> Các kết quả tổng thể dưới đây lấy từ CSV hiện tại và dùng **27 nhãn cố định** theo metadata của split 20 ngày (Train 14 ngày / Validation 3 ngày / Test 3 ngày cuối). Báo cáo song song Macro F1 trên **18 nhãn có mặt** ở tập test vì 9 nhãn vắng mặt ở test được chấm F1 = 0% theo quy ước 27 nhãn. Tập Test 3 ngày (16-10-10 → 16-10-12) hoàn toàn không tham gia fit/tuning.
 
-## 📌 1. Tổng quan: Mô hình đã đạt chuẩn xuất sắc như thế nào?
+## 📌 1. Tổng quan: Mô hình đã đạt chất lượng như thế nào?
 
-Dưới góc độ yêu cầu học thuật của môn học **NT120**, mô hình huấn luyện đã đạt chất lượng **vượt mức kỳ vọng** với các điểm nhấn cốt lõi:
-1. **Đánh giá theo thời gian:** Benchmark Full 15 hiện tại ghi nhận Random Forest đạt **97.87% Accuracy / 75.77% Macro F1** và XGBoost **97.78% / 76.49%**. Trên test ngày `16-09-26`, các mô hình tuning đạt: Random Forest Full 15 **97.16% / 75.19%**, Decision Tree Full 15 **96.38% / 70.54%**, Decision Tree Top 8 **96.03% / 69.55%**.
-2. **Phương pháp luận vững chắc:** Triển khai **Time-based Split** thay vì Random Split, phản ánh đúng kịch bản triển khai mạng Smart Home thực tế.
+1. **Đánh giá theo thời gian quy mô lớn:** Train 14 ngày (868,751 mẫu) — Validation 3 ngày (165,478 mẫu) — Test 3 ngày cuối (138,942 mẫu); refit cuối trên 17 ngày Train+Val (1,034,229 mẫu). Benchmark 7 mô hình trên test cuối ghi nhận Random Forest đạt **97.36% Accuracy / 59.59% Macro F1 (27 nhãn) / 89.39% (18 nhãn có mặt) / 87.58% Balanced Acc**; XGBoost **97.06% / 59.14% / 88.71% / 87.39%**; Decision Tree **96.63% / 56.92% / 85.38% / 84.71%**.
+2. **Phương pháp luận vững chắc:** Triển khai **Time-based Split 20 ngày** thay vì Random Split, tách riêng 3 ngày Validation cho tuning/pruning và giữ 3 ngày Test cuối làm hold-out độc lập.
 3. **Chiến lược triển khai kép (Dual-Deployment Strategy):**
-   - **Edge candidate (Decision Tree Top 8):** artifact hiện tại **278.1 KiB**, test ngày 26 đạt **96.03% Accuracy / 69.55% Macro F1**. Latency của artifact hiện tại chưa được đo lại trên CPU host hoặc router.
-   - **Server benchmark:** XGBoost có Macro F1 cao nhất trong benchmark hiện tại (**76.49%**); Random Forest có Accuracy cao nhất (**97.87%**). Random Forest tuning đạt **97.16% / 75.19%** trên test ngày 26.
-4. **Hệ thống đánh giá toàn diện:** Xây dựng đầy đủ 2 mô hình cơ sở (Floor Baseline + Linear Baseline) và 5 mô hình ML đại diện, đo đạc cả chỉ số học thuật lẫn chỉ số tài nguyên mạng (Throughput, Inference Latency, Model Size).
+   - **Edge candidate (Decision Tree Top 8):** artifact **588.5 KiB**, 8 đặc trưng, test cuối đạt **95.56% Accuracy / 51.96% Macro F1 (27 nhãn) / 77.93% (18 nhãn có mặt) / 76.42% Balanced Acc**. Latency của artifact này chưa được đo lại trên CPU host hoặc router.
+   - **Server benchmark:** Random Forest có điểm cao nhất (Acc 97.36%, Macro F1 59.59%, 324 MB); XGBoost nhỏ hơn nhiều (7.4 MB) với điểm gần tương đương (97.06% / 59.14%). Bản RF tuned (refit 17 ngày) đạt 96.66% / 55.52% (27) / 83.29% (18) và Balanced Acc 88.70%.
+4. **Hệ thống đánh giá toàn diện:** 2 mô hình cơ sở (Floor + Linear) và 5 mô hình ML đại diện; báo cáo cả Accuracy, Balanced Accuracy, Macro Precision/Recall/F1, Weighted F1, per-class F1, thời gian train và latency CPU host.
 
 ---
 
-## ⚠️ 2. Năm Điểm Hạn Chế Kỹ Thuật Thực Tế (Tại sao chưa thể gọi là "Hoàn hảo 100%"?)
-
-Dưới góc độ khoa học dữ liệu và an toàn thông tin chuyên sâu, mô hình vẫn tồn tại **5 vấn đề kỹ thuật bản chất** mà một kỹ sư AI/Network cần nhìn nhận thẳng thắn:
+## ⚠️ 2. Năm Điểm Hạn Chế Kỹ Thuật Thực Tế
 
 ### 2.1 Mất cân bằng dữ liệu cực đoan giữa các lớp (Extreme Class Imbalance)
-Dữ liệu lưu lượng mạng thực tế phản ánh hành vi tự nhiên của thiết bị: một số thiết bị truyền dữ liệu liên tục 24/7 (Camera, Hub), trong khi thiết bị khác chỉ gửi vài gói tin ngắt quãng khi có sự kiện (chuông báo cháy, cân điện tử, smartphone).
+Dữ liệu phản ánh hành vi tự nhiên: thiết bị truyền liên tục 24/7 (Dropcam, Smart Things, Amazon Echo) có hàng chục nghìn mẫu, trong khi thiết bị sự kiện/ít hoạt động có rất ít mẫu (`Withings Smart scale` 123 mẫu ở 17 ngày; `NEST Protect smoke alarm` 77 mẫu; `IPhone` 55 mẫu; `Blipcare` 8 mẫu).
 
-#### F1 của một số lớp trong thí nghiệm mất cân bằng
-Các số dưới đây lấy từ `reports/imbalance_per_class_comparison.csv`; F1 là one-vs-rest trên ngày test.
+**F1 per-class trên test 3 ngày (nguồn `reports/per_class_f1_new_split.csv`):**
 
-| Thiết bị | Train / Test | DT mặc định | RF mặc định | XGBoost mặc định |
-| :--- | :---: | :---: | :---: | :---: |
-| `IPhone` | 14 / 26 | 7.41% | 7.41% | 16.67% |
-| `NEST Protect smoke alarm` | 13 / 5 | 6.25% | 75.00% | 75.00% |
-| `Withings Smart scale` | 21 / 8 | 93.33% | 85.71% | 94.12% |
-| `Belkin Wemo switch` | 2,903 / 818 | 74.93% | 75.18% | 80.10% |
-| `Belkin wemo motion sensor` | 3,077 / 969 | 79.20% | 82.11% | 77.80% |
+| Thiết bị | Test Support | DT benchmark F1 | RF benchmark F1 | XGBoost F1 | DT Top 8 Edge F1 |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| `Belkin Wemo switch` | 2,521 | 82.20% | 83.44% | 82.69% | 82.71% |
+| `Belkin wemo motion sensor` | 2,607 | 75.75% | 77.41% | 76.47% | 73.03% |
+| `Samsung Galaxy Tab` | 3,694 | 81.08% | 84.86% | 82.14% | 74.71% |
+| `Laptop` | 3,339 | 79.13% | 87.90% | 87.02% | 81.78% |
+| `Android Phone` | 408 | 17.28% | 18.42% | 17.71% | 12.05% |
+| `NEST Protect smoke alarm` | 8 | 57.14% | 85.71% | 80.00% | 0.00% |
+| `Withings Smart scale` | 17 | 61.54% | 83.87% | 84.85% | 10.00% |
 
-> 📌 **Đọc kết quả:** Accuracy cao phản ánh các lớp có nhiều mẫu, còn Macro F1 cho mỗi nhãn trọng số ngang nhau. Ví dụ, IPhone có 14 mẫu train và F1 thấp trong cả DT lẫn RF mặc định; vì vậy chỉ nhìn Accuracy sẽ bỏ qua khó khăn ở lớp hiếm.
+> 📌 Accuracy bị chi phối bởi nhóm đa số (Dropcam, Smart Things, Amazon Echo, các camera đều đạt F1 ~98–100%); Macro F1 tính trọng số ngang nhau cho cả các lớp hiếm, vì vậy thấp hơn nhiều. Riêng Edge Top 8 bỏ sót gần hoàn toàn `NEST Protect smoke alarm` (F1 0.00%) và `Withings Smart scale` (F1 10.00%) — giới hạn thực tế khi chỉ giữ 8 đặc trưng.
+>
+> **Thí nghiệm cân bằng lớp (`reports/imbalance_experiment_results.csv`):** `class_weight='balanced'` / `sample_weight` tăng Balanced Accuracy (DT 84.71%→87.40%; RF 87.58%→88.17%; XGB 87.34%→89.03%) nhưng lại giảm Macro F1 (DT 56.92%→52.69%; RF 59.59%→55.79%; XGB 59.11%→55.17%) do Precision sụt. F1 `NEST Protect smoke alarm` ở RF giảm từ 85.71% xuống 5.38%. Vì vậy không dùng class-weight làm mặc định. **Phân loại 9 nhóm Category bằng RF đạt 97.76% Accuracy / 94.71% Macro F1 / 95.81% Balanced Accuracy** — bài toán thô hơn nên dễ hơn hẳn.
 
 ---
 
-### 2.2 Hiện tượng trôi dạt dữ liệu theo thời gian (Temporal Shift & Missing Classes)
-- Bộ dữ liệu mã hóa **21 lớp thiết bị** trên tập Train.
-- Nhưng vào ngày test được giữ riêng theo thời gian `16-09-26`, có **3 thiết bị hoàn toàn không phát sinh lưu lượng** (ở trạng thái tắt, không mang về nhà, hoặc offline cả ngày):
-  - `Laptop`: Train 1,068 mẫu $\rightarrow$ Test **0 mẫu**.
-  - `Android Phone`: Train 302 mẫu $\rightarrow$ Test **0 mẫu**.
-  - `Blipcare Blood Pressure meter`: Train 4 mẫu $\rightarrow$ Test **0 mẫu**.
-- **Hệ quả:** Khi tính toán Macro F1 trên không gian 21 lớp, các lớp có 0 mẫu test này sẽ bị gán điểm F1 = 0%, tạo ra độ lệch toán học giữa Accuracy thực tế và Macro F1 lý thuyết.
+### 2.2 Trôi dạt dữ liệu theo thời gian & 9/27 lớp vắng mặt ở Test (Temporal Shift & Missing Classes)
+- Metadata của Train+Val (17 ngày) có **27 lớp thiết bị**; nhưng trong 3 ngày test cuối (16-10-10 → 16-10-12) chỉ có **18/27 lớp** xuất hiện. **9 lớp vắng mặt** (support = 0):
+  - `Withings Smart Baby Monitor` (125,895 mẫu ở Train+Val — chiếm ~12.17%!), `TP-Link Day Night Cloud camera` (20,260), `iHome` (11,210), `TP-Link Smart plug` (7,111), `MacBook` (4,021), `PIX-STAR Photo-frame` (5,867), `IPhone` (55), `Blipcare Blood Pressure meter` (8), `MacBook/Iphone` (129).
+- **Hệ quả toán học:** Trong Macro F1 27 nhãn, 9 lớp có 0 mẫu test vẫn được tính vào trung bình với F1 = 0%, kéo Macro F1 xuống. Ví dụ RF đạt 89.39% Macro F1 trên 18 nhãn có mặt, nhưng chỉ 59.59% trên 27 nhãn (xấp xỉ 89.39% × 18/27).
+- **Hệ quả hiện tượng drift:** Ngay cả lớp lớn `Withings Smart Baby Monitor` (12% train) cũng không xuất hiện trong 3 ngày test; các mô hình vẫn có thể dự đoán nhầm sang lớp này. Điều này phản ánh bản chất dữ liệu Smart Home theo thời gian (thiết bị mang đi/offline/đổi lịch), không phải lỗi code. Vì vậy nhóm báo cáo cả 27 nhãn và 18 nhãn có mặt, không che giấu sự sụt giảm.
 
 ---
 
 ### 2.3 Đa cộng tuyến hoàn hảo giữa các đặc trưng (Multicollinearity $r = 1.0$)
-Trong công thức trích xuất đặc trưng của cửa sổ 10 giây:
+Trong cửa sổ 10 giây:
 $$\text{pkt\_rate} = \frac{\text{pkt\_count}}{10} \implies r(\text{pkt\_count}, \text{pkt\_rate}) = 1.000$$
 $$\text{byte\_rate} = \frac{\text{byte\_count}}{10} \implies r(\text{byte\_count}, \text{byte\_rate}) = 1.000$$
 
-Top 8 hiện tại là `size_max`, `size_mean`, `size_std`, `size_min`, `byte_count`, `byte_rate`, `out_ratio`, `iat_approx`; tập này có cả `byte_count` và `byte_rate`, là hai đặc trưng tỉ lệ tuyến tính do cùng cửa sổ 10 giây. Điều này không gây rò rỉ nhãn, nhưng tạo đặc trưng dư thừa; có thể kiểm tra ảnh hưởng bằng validation trước khi chọn lại tập đặc trưng.
+Top 8 mới của artifact Edge: `size_max`, `size_mean`, `size_std`, `size_min`, `byte_rate`, `out_ratio`, `byte_count`, `tcp_ratio` — vẫn chứa cả `byte_count` và `byte_rate` (tỷ lệ tuyến tính). Điều này không gây rò rỉ nhãn nhưng tạo đặc trưng dư thừa; có thể thay một trong hai bằng đặc trưng độc lập như `iat_approx` và đánh giá lại trên Validation.
+
+---
 
 ### 2.4 Sự nhầm lẫn giữa các thiết bị cùng hệ sinh thái (Ecosystem Confusion)
-Qua ma trận nhầm lẫn (Confusion Matrix), hai thiết bị bị mô hình dự đoán nhầm lẫn qua lại nhiều nhất là:
-- `Belkin Wemo switch` (F1 = 75.2%)
-- `Belkin wemo motion sensor` (F1 = 82.1%)
+Qua ma trận nhầm lẫn & F1 per-class, các cặp dễ nhầm:
+- `Belkin Wemo switch` (RF F1 83.44%) ↔ `Belkin wemo motion sensor` (RF F1 77.41%): cùng hãng Belkin/Wemo, dùng chung giao thức UPnP/SSDP (UDP 1900) và heartbeat keep-alive tương tự nhau.
+- `Samsung Galaxy Tab` (RF F1 84.86%), `Laptop` (87.90%), `Android Phone` (18.42%): thiết bị đầu cuối đa dụng, hoạt động theo người dùng, lưu lượng biến động mạnh giữa các ngày, đặc biệt `Android Phone` chỉ 408 mẫu test.
 
-**Nguyên nhân kỹ thuật mạng:**
-1. Cả hai thiết bị đều do hãng **Belkin** phát triển, dùng chung nền tảng chip vi điều khiển và firmware.
-2. Cùng sử dụng giao thức **UPnP / SSDP (UDP port 1900)** để khám phá thiết bị trong mạng nội bộ.
-3. Cùng gửi các gói tin kiểm tra kết nối định kỳ (heartbeat keep-alive) với kích thước payload và tần suất kết nối máy chủ Belkin Cloud giống hệt nhau.
-4. Với đặc trưng thống kê 10 giây (Packet Metadata), ranh giới phân tách giữa công tắc thông minh và cảm biến chuyển động cùng hãng là bài toán cực kỳ thách thức nếu không có đặc trưng hành vi tương tác người dùng.
+Với đặc trưng thống kê 10 giây, ranh giới giữa các thiết bị cùng hãng hoặc cùng nhóm hành vi là thách thức thực sự nếu không có đặc trưng chuỗi thời gian dài hơn.
 
 ---
 
 ### 2.5 Confidence không đồng nghĩa với phát hiện thiết bị lạ
-Ứng dụng hiện đánh dấu mẫu có xác suất lớp dự đoán cao nhất thấp hơn ngưỡng 60%. Đây là cảnh báo confidence thấp trên các lớp đã biết, không phải bộ phát hiện thiết bị ngoài tập huấn luyện. Chưa có đánh giá hiệu chuẩn xác suất hoặc open-set trên artifact Top 8 hiện tại.
+Dashboard hiện đánh dấu các mẫu có xác suất lớp dự đoán cao nhất thấp hơn ngưỡng 60%. Đây là cảnh báo confidence thấp trên các lớp đã biết, không phải bộ phát hiện thiết bị ngoài 27 lớp đã biết (open-set). Chưa có đánh giá hiệu chuẩn xác suất hoặc open-set trên artifact Top 8 hiện tại.
+
+---
+
+### 2.6 Giới hạn của benchmark hiện tại
+- **KNN** fit trên 100,000 mẫu con (do tập train >1 triệu mẫu) nên không so sánh hoàn toàn cùng phạm vi dữ liệu với 6 mô hình còn lại.
+- **Logistic Regression** không hội tụ sau `max_iter=300`; **MLP** chạm `max_iter=40` — điểm có thể còn thay đổi nếu nới giới hạn.
+- **Tuned models** tổng thể thấp hơn benchmark mặc định trên test cuối (RF tuned 96.66% vs 97.36% Acc) do chọn cấu hình trên 3 ngày Validation rồi gặp phân bố khác ở 3 ngày Test; đây là temporal drift thực tế.
 
 ---
 
 ## ⚖️ 3. Bảng So sánh Đánh đổi Kỹ thuật (Engineering Trade-off Matrix)
 
-| Mô hình / lần chạy | Đặc trưng | Accuracy test | Macro F1 test | Dung lượng | Độ trễ |
-| :--- | :---: | :---: | :---: | :---: | :---: |
-| Decision Tree Full 15, benchmark | 15 | 97.53% | 72.48% | 294 KB | 0.12 µs/mẫu CPU host |
-| **Decision Tree Top 8, đã tuning** | **8** | **96.03%** | **69.55%** | **278.1 KiB** | **Chưa đo lại** |
-| Random Forest Full 15, đã tuning | 15 | 97.16% | 75.19% | — | Chưa đo trong CSV tuning |
-| XGBoost, benchmark | 15 | 97.78% | 76.49% | 4.5 MB | 5.76 µs/mẫu CPU host |
+| Mô hình / lần chạy | Đặc trưng | Accuracy test (3 ngày) | Macro F1 (27 nhãn) | Macro F1 (18 nhãn có mặt) | Dung lượng | Độ trễ |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| Decision Tree Full 15, benchmark | 15 | 96.63% | 56.92% | 85.38% | 1.01 MB | 0.49 µs/mẫu CPU host |
+| Decision Tree Top 8 Edge (tuned, refit 17 ngày) | 8 | 95.56% | 51.96% | 77.93% | 588.5 KiB | Chưa đo lại |
+| Random Forest benchmark | 15 | 97.36% | 59.59% | 89.39% | 324 MB | 43.04 µs/mẫu CPU host |
+| Random Forest tuned (refit 17 ngày) | 15 | 96.66% | 55.52% | 83.29% | 95.31 MB | Chưa đo riêng |
+| XGBoost benchmark | 15 | 97.06% | 59.14% | 88.71% | 7.36 MB | 99.04 µs/mẫu CPU host |
 
-Latency của benchmark là phép đo theo lô trên CPU host; không suy rộng sang router. Latency Top 8 hiện tại chưa được đo lại. Dashboard hiển thị thời gian suy diễn của phiên mô phỏng, không phải benchmark phần cứng triển khai.
+Latency là phép đo theo lô trên CPU host; không suy rộng sang router. Latency Top 8 hiện tại chưa được đo lại. Dashboard hiển thị thời gian suy diễn của phiên mô phỏng, không phải benchmark phần cứng triển khai.
 
-## 🎤 4. Kịch bản Trả lời Phản biện Xuất sắc trước Hội đồng Giảng viên
+## 🎤 4. Kịch bản Trả lời Phản biện trước Hội đồng Giảng viên
 
-Khi thầy cô đặt câu hỏi kiểm tra độ hiểu sâu, bạn có thể áp dụng các câu trả lời mẫu chuẩn kỹ thuật dưới đây:
-
-### ❓ Câu 1: "Tại sao Accuracy của nhóm gần 98%, nhưng Macro F1 thấp hơn?"
-> **Trả lời:**  
-> *"Dạ thưa Thầy/Cô, nguyên nhân xuất phát từ bản chất **mất cân bằng dữ liệu tự nhiên** trong mạng Smart Home:  
-> - Random Forest benchmark đạt **97.87% Accuracy / 75.77% Macro F1**, còn XGBoost đạt **97.78% / 76.49%** trên 21 nhãn.
-> - Các lớp có nhiều mẫu ảnh hưởng mạnh đến Accuracy; Macro F1 tính trung bình đều giữa các nhãn. IPhone chỉ có 14 mẫu train và F1 mặc định 7.41% với DT/RF, nên kết quả theo lớp hiếm cần được xem riêng.
-> - Vì vậy nhóm báo cáo cả Accuracy, Macro F1 và kết quả một số lớp từ thí nghiệm mất cân bằng."*
+### ❓ Câu 1: "Vì sao Accuracy ~97% nhưng Macro F1 chỉ ~55–60%?"
+> **Trả lời:** *"Thưa Thầy/Cô, có hai nguyên nhân được lượng hóa rõ:
+> 1. Tập test 3 ngày cuối chỉ có 18/27 thiết bị xuất hiện; 9 thiết bị vắng mặt (kể cả Withings Smart Baby Monitor chiếm 12% mẫu train) bị tính F1 = 0% theo quy ước 27 nhãn. Nếu tính Macro F1 trên 18 nhãn thực sự có mặt, Random Forest đạt 89.39% và XGBoost 88.71%.
+> 2. Ngay trong 18 lớp có mặt, các lớp hiếm như Android Phone (408 mẫu, F1 18.42%), NEST Protect smoke alarm (8 mẫu), Withings Smart scale (17 mẫu) có F1 thấp hơn hẳn nhóm đa số đạt 98–100%.
+> Nhóm báo cáo song song cả hai chuẩn trong `reports/model_metrics_27_vs_18_classes.csv` và per-class F1."*
 
 ---
 
-### ❓ Câu 2: "Tại sao nhóm lại dùng Time-based Split thay vì K-Fold Cross Validation hay Random Split? Chia ngẫu nhiên thì Macro F1 có cao hơn không?"
-> **Trả lời:**  
-> *"Dạ thưa Thầy/Cô:  
-> - Benchmark ban đầu dùng **Time-based Split** với ngày 26 làm test sau ngày train; recheck ứng viên fit ngày 23–26 rồi dùng ngày 27 để chọn, và giữ ngày 28 làm test cuối. Không có kết quả Random Split để so sánh nên không khẳng định điểm số của phương án đó.
-> - Scaler được fit trên train ngày 23–25; vì ngày 25 cũng dùng làm validation khi tuning, validation chưa hoàn toàn độc lập ở bước tiền xử lý. Ngày test 26 vẫn không tham gia bước này."*
+### ❓ Câu 2: "Tại sao dùng Time-based Split 14/3/3 thay vì chia ngẫu nhiên?"
+> **Trả lời:** *"Chia ngẫu nhiên các cửa sổ 10 giây gần nhau gây rò rỉ thông tin thời gian (temporal leakage) và cho điểm cao giả tạo. Nhóm fit scaler/encoders trên 17 ngày Train+Val, tìm siêu tham số và chọn bộ đặc trưng trên 3 ngày Validation (16-10-07 → 16-10-09), sau đó refit và đánh giá một lần trên 3 ngày Test cuối (16-10-10 → 16-10-12). Không có bước nào dùng Test để chọn mô hình. Hạn chế còn lại là Validation cùng nằm trong dữ liệu fit scaler nên chưa độc lập hoàn toàn ở bước chuẩn hóa — nhóm ghi rõ trong báo cáo."*
 
 ---
 
-### ❓ Câu 3: "Hệ thống làm thế nào để phát hiện được Thiết bị lạ (Rogue / Unknown Device) khi mô hình phân loại được huấn luyện theo giả định thế giới đóng (Closed-world assumption)?"
-> **Trả lời:**  
-> *"Dashboard hiện dùng confidence threshold để đánh dấu các dự đoán có confidence thấp. Phép đo cũ trên Random Forest Full 15 cho thấy 63.90% mẫu dự đoán sai có confidence dưới 60%, trong khi 1.47% mẫu dự đoán đúng bị báo dưới ngưỡng. Đây là đánh giá trên lỗi của các lớp đã biết trong tập test; nhóm chưa thử nghiệm với thiết bị ngoài danh mục huấn luyện nên chưa thể khẳng định khả năng phát hiện unknown device. Các tỷ lệ cũ cũng chưa được đo lại cho model Top 8 đã tuning."*
+### ❓ Câu 3: "Vì sao các mô hình tuned lại kém hơn benchmark mặc định trên test?"
+> **Trả lời:** *"Thưa Thầy/Cô, đây là biểu hiện của temporal drift. Cấu hình RF tuned có `class_weight='balanced_subsample'` nên Balanced Accuracy tăng (88.70% so với 87.58%) nhưng Accuracy và Macro F1 giảm (96.66% / 55.52% so với 97.36% / 59.59%) khi phân bố lớp ở 3 ngày Test khác 3 ngày Validation. Nhóm không chỉnh tham số theo Test mà báo cáo trung thực cả hai bảng. Đây cũng là lý do thực tế cần retrain định kỳ trên cửa sổ trượt."*
 
 ---
 
-### ❓ Câu 4: "Nếu phải triển khai trực tiếp trên Router mạng gia đình (OpenWrt / DD-WRT), nhóm sẽ chọn mô hình nào và tại sao?"
-> **Trả lời:**  
-> *"Artifact hiện tại là Decision Tree Top 8 (278.1 KiB). Trong lần so sánh trên ngày 27 sau khi fit ngày 23–26, Top 8 đạt Macro F1 69.79% và Balanced Accuracy 94.06%; Top 5 đạt 69.02% và 92.66%, đồng thời nhỏ hơn 48.1 KiB và Accuracy cao hơn 0.20 điểm. Nhóm chưa chốt ứng viên; ngày 27 chỉ dùng để chọn, còn ngày 28 cần giữ cho test cuối. Latency trên CPU host và router của artifact mới chưa được đo."*
+### ❓ Câu 4: "Hệ thống có phát hiện được thiết bị lạ (Rogue / Unknown Device) không?"
+> **Trả lời:** *"Chưa. Dashboard đánh dấu các dự đoán có confidence <60%, nhưng đây chỉ là cảnh báo trên 27 lớp đã biết, chưa được đánh giá với thiết bị ngoài tập huấn luyện hay hiệu chuẩn xác suất. Muốn phát hiện thiết bị lạ cần bổ sung mô hình open-set/out-of-distribution hoặc cơ chế từ chối dự đoán khi confidence thấp."*
 
-## 🚀 5. Đề xuất Hướng Phát triển trong Tương lai (Future Enhancements)
+---
 
-1. **Khắc phục Class Imbalance:** Áp dụng kỹ thuật sinh mẫu nhân tạo chuyên dụng cho chuỗi thời gian (**Time-series GAN** hoặc **SMOTE**) trên các thiết bị ít gói tin như `IPhone`, `NEST Smoke alarm`.
-2. **Kiểm chứng trên phần cứng Edge:** Đo độ trễ, RAM và CPU của artifact Top 8 hiện tại trên router mục tiêu; mọi thay đổi như thay `byte_count` bằng `out_ratio` cần được đánh giá lại trên validation trước khi khóa mô hình.
+### ❓ Câu 5: "Nếu triển khai trên Router gia đình, nhóm chọn mô hình nào?"
+> **Trả lời:** *"Artifact Edge hiện tại là Decision Tree Top 8 (588.5 KiB, 8 đặc trưng), test đạt 95.56% Accuracy / 77.93% Macro F1 trên 18 nhãn có mặt. Đánh đổi là giảm ~3.5 điểm Macro F1 (18 nhãn) so với Decision Tree Full 15 (1.01 MB) và bỏ sót gần như hoàn toàn hai lớp hiếm NEST/Withings scale. Nếu router đủ bộ nhớ, Decision Tree Full 15 cân bằng hơn. Với máy chủ tập trung, Random Forest hoặc XGBoost cho kết quả tốt hơn hẳn. Latency/RAM thực trên router của cả hai chưa được đo."*
+
+## 🚀 5. Đề xuất Hướng Phát triển trong Tương lai
+
+1. **Khắc phục Class Imbalance:** Áp dụng kỹ thuật sinh mẫu chuyên dụng cho dữ liệu chuỗi thời gian (SMOTE thích nghi thời gian hoặc generative model) trên các thiết bị ít gói tin như `Android Phone`, `Withings Smart scale`, `NEST Protect smoke alarm`; kết hợp cost-sensitive learning cẩn thận hơn với validation.
+2. **Kiểm chứng trên phần cứng Edge:** Đo latency, RAM và CPU của artifact Top 8 (588.5 KiB) trên router mục tiêu; benchmark riêng từng artifact.
 3. **Phân loại Phân cấp (Hierarchical Classification):**
-   - *Tầng 1:* Phân loại thiết bị vào 8 nhóm chức năng chính (Camera, Smart Plug, Audio, Sensor...) $\rightarrow$ Giảm tải không gian bài toán.
-   - *Tầng 2:* Phân loại chính danh model thiết bị trong từng nhóm chức năng cụ thể.
-4. **Đối phó Tấn công Giả mạo (Adversarial Robustness):** Nghiên cứu giải pháp chống kỹ thuật chèn gói rác (**Traffic Padding / Dummy Packet Injection**) của tin tặc nhằm qua mặt hệ thống kiểm kê IoT.
+   - *Tầng 1:* Phân loại vào 9 nhóm chức năng (Camera, Smart Plug/Switch, Audio/Media, Health/Wellness, Sensor/Alarm, Hub, Printer, Smart Light, Non-IoT).
+   - *Tầng 2:* Phân loại thiết bị cụ thể trong từng nhóm.
+4. **Open-set / Unknown Device Detection:** Nghiên cứu ngưỡng confidence có hiệu chuẩn, energy score hoặc mô hình phân loại mở.
+5. **Đối phó Tấn công Giả mạo (Adversarial Robustness):** Nghiên cứu chống chèn gói rác (Traffic Padding / Dummy Packet Injection) và hỗ trợ lưu lượng mã hóa thế hệ mới (QUIC/HTTP3).

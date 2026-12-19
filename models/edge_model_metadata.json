@@ -5,44 +5,37 @@
         "size_mean",
         "size_std",
         "size_min",
-        "byte_count",
         "byte_rate",
         "out_ratio",
-        "iat_approx"
+        "byte_count",
+        "tcp_ratio"
     ],
     "scaled_columns": [
         "size_max_scaled",
         "size_mean_scaled",
         "size_std_scaled",
         "size_min_scaled",
-        "byte_count_scaled",
         "byte_rate_scaled",
         "out_ratio_scaled",
-        "iat_approx_scaled"
+        "byte_count_scaled",
+        "tcp_ratio_scaled"
     ],
-    "macro_f1_label_count": 21,
+    "macro_f1_label_count": 27,
     "macro_f1_definition": "Macro F1 over all device labels from dataset_metadata.json; labels absent from y_true and y_pred score zero",
-    "validation_day": "16-09-25.csv",
-    "validation_accuracy": 96.3,
-    "validation_macro_f1": 68.45,
-    "test_day": "16-09-26.csv",
-    "test_accuracy": 96.03,
-    "test_macro_f1": 69.55,
-    "file_size_kb": 278.0634765625,
+    "validation_days": "16-10-07.csv..16-10-09.csv",
+    "validation_accuracy": 94.97,
+    "validation_macro_f1": 62.06,
+    "test_days": "16-10-10.csv..16-10-12.csv",
+    "test_accuracy": 95.56,
+    "test_macro_f1": 51.96,
+    "file_size_kb": 588.5322265625,
     "best_params": {
         "min_samples_split": 2,
-        "min_samples_leaf": 10,
+        "min_samples_leaf": 2,
         "max_features": 0.8,
-        "max_depth": 15,
+        "max_depth": 12,
         "criterion": "entropy",
-        "class_weight": "balanced"
+        "class_weight": null
     },
-    "cpu_benchmark": {
-        "note": "Host CPU batch benchmark (warm-up 5 runs, 30 repeats on 52,509 test samples). Not measured on target OpenWrt/Raspberry Pi router hardware.",
-        "mean_us_per_sample": 0.2962,
-        "median_us_per_sample": 0.2982,
-        "p95_us_per_sample": 0.3251,
-        "throughput_samples_per_sec": 3376097,
-        "dt_full15_mean_us_per_sample": 0.3324
-    }
+    "note": "Artifact refit on 17-day Train+Val (16-09-23..16-10-09). Latency has not been re-benchmarked on this newer artifact on CPU host or target router."
 }

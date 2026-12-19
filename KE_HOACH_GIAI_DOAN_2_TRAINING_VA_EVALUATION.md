@@ -1,18 +1,18 @@
 # KẾ HOẠCH GIAI ĐOẠN 2: HUẤN LUYỆN, ĐÁNH GIÁ & SO SÁNH MÔ HÌNH
 ## Đề tài: Phân loại thiết bị IoT trong mạng Smart Home bằng Machine Learning
 **Môn học:** NT120 — Nhập môn Trí tuệ Nhân tạo cho Mạng máy tính và An toàn thông tin  
-**Trạng thái đầu vào:** Đã hoàn thành Giai đoạn 1 (Bộ dữ liệu `train.csv` 160k dòng, `test.csv` 52k dòng theo Time-based Split).
+**Trạng thái đầu vào:** Đã hoàn thành Giai đoạn 1 (Bộ dữ liệu `train.csv` 1,034,229 dòng = 17 ngày Train+Val, `train_14days.csv` 868,751 dòng = 14 ngày Train, `test.csv` 138,942 dòng = 3 ngày Test cuối theo Time-based Split 20 ngày).
 
 ---
 
 ## 1. Mục tiêu của Giai đoạn 2
 
 1. **Xây dựng và so sánh đa dạng các mô hình Machine Learning:**
-   - Huấn luyện 5 thuật toán tiêu biểu đại diện cho các trường phái học máy khác nhau.
+   - Huấn luyện 7 mô hình (2 baseline + 5 thuật toán tiêu biểu đại diện cho các trường phái học máy khác nhau).
    - So sánh định lượng để tìm ra mô hình tối ưu nhất cho bài toán phân loại thiết bị IoT.
 2. **Thực nghiệm trên 2 cấp độ phân loại:**
-   - **Nhiệm vụ 1 (Chính):** Phân loại chi tiết 20 dòng thiết bị IoT (`device_label`).
-   - **Nhiệm vụ 2 (Mở rộng):** Phân loại 8 nhóm danh mục chức năng (`category_label`: *Camera, Smart Plug, Sensor, Audio, Non-IoT...*).
+   - **Nhiệm vụ 1 (Chính):** Phân loại chi tiết **27 nhãn thiết bị** (`device_label`).
+   - **Nhiệm vụ 2 (Mở rộng):** Phân loại **9 nhóm danh mục chức năng** (`category_label`: *Audio/Media, Camera, Health/Wellness, Hub, Non-IoT, Printer, Sensor/Alarm, Smart Light, Smart Plug/Switch*).
 3. **Đánh giá đa chiều & Phân tích chuyên sâu:**
    - Đo lường không chỉ độ chính xác (Accuracy, F1-score) mà cả **thời gian huấn luyện** và **tốc độ suy diễn (Inference latency)** — tiêu chí sống còn khi triển khai thực tế trên Router/IoT Gateway.
    - Phân tích độ quan trọng của đặc trưng (Feature Importance): Xác định đặc tính lưu lượng nào có giá trị phân biệt thiết bị cao nhất.
@@ -41,25 +41,27 @@
 - Tách ma trận đặc trưng $X$ (15 đặc trưng `*_scaled`) và nhãn mục tiêu $y$ (`device_label` hoặc `category_label`).
 - Cố định `RANDOM_STATE = 42` để đảm bảo tính tái lập (Reproducibility) theo yêu cầu mục 3.1 của đề cương môn học NT120.
 
-### Bước 2.2: Huấn luyện 5 mô hình & Đo đạc tài nguyên
-Cấu hình siêu tham số ban đầu hợp lý cho từng mô hình:
+### Bước 2.2: Huấn luyện 7 mô hình & Đo đạc tài nguyên
+Cấu hình huấn luyện thực tế trong `evaluate_all.py`:
+- **Dummy:** `strategy='most_frequent'`.
+- **Logistic Regression:** `max_iter=300, solver='lbfgs'`.
 - **Decision Tree:** `max_depth=15, min_samples_split=10`.
-- **Random Forest:** `n_estimators=100, max_depth=20, n_jobs=-1`.
-- **XGBoost:** `n_estimators=100, learning_rate=0.1, max_depth=6, eval_metric='mlogloss'`.
-- **KNN:** `n_neighbors=5, metric='euclidean', n_jobs=-1`.
-- **MLP:** `hidden_layer_sizes=(128, 64), activation='relu', max_iter=50, early_stopping=True`.
+- **Random Forest:** `n_estimators=100, max_depth=20, n_jobs=1`.
+- **XGBoost:** `n_estimators=100, learning_rate=0.1, max_depth=6, tree_method='hist', n_jobs=1, eval_metric='mlogloss'`.
+- **KNN:** `n_neighbors=5, metric='euclidean'`, fit trên **100,000 mẫu con** rút ngẫu nhiên từ 1,034,229 mẫu train do giới hạn bộ nhớ.
+- **MLP:** `hidden_layer_sizes=(128, 64), activation='relu', max_iter=40, early_stopping=True`.
 
 *Đo đạc 2 chỉ số thời gian:*
 - $T_{train}$: Thời gian huấn luyện (giây).
-- $T_{infer}$: Thời gian dự đoán trung bình trên 1 mẫu (microseconds/mẫu).
+- $T_{infer}$: Thời gian dự đoán trung bình trên 1 mẫu (microseconds/mẫu), đo theo lô trên CPU host.
 
 ### Bước 2.3: Hệ thống chỉ số đánh giá (Evaluation Metrics)
-Vì dữ liệu các thiết bị trong thực tế có sự chênh lệch số lượng mẫu (Imbalanced Data), việc chỉ nhìn vào Accuracy sẽ gây sai lệch. Kế hoạch sử dụng bộ chỉ số toàn diện:
-
+Vì dữ liệu các thiết bị trong thực tế có sự chênh lệch số lượng mẫu (Imbalanced Data), việc chỉ nhìn vào Accuracy sẽ gây sai lệch. Bộ chỉ số sử dụng:
 1. **Accuracy (Độ chính xác tổng thể):** Tỷ lệ mẫu dự đoán đúng trên toàn bộ tập Test.
-2. **Macro F1-score:** Trung bình cộng F1 của từng thiết bị (coi trọng công bằng tất cả các thiết bị, bất kể số lượng mẫu nhiều hay ít).
-3. **Weighted F1-score:** Trung bình F1 có tính trọng số theo tần suất xuất hiện của thiết bị.
-4. **Macro Precision & Macro Recall:** Đánh giá độ chuẩn xác và độ bao phủ của mô hình.
+2. **Balanced Accuracy:** Trung bình Recall trên các lớp có hỗ trợ (weighted theo lớp).
+3. **Macro F1-score (27 nhãn):** Trung bình cộng F1 của cả 27 nhãn thiết bị cố định trong metadata, nhãn vắng mặt nhận 0. Kèm thống kê bổ sung **Macro F1 trên 18 nhãn có mặt** ở tập test (`reports/model_metrics_27_vs_18_classes.csv`).
+4. **Weighted F1-score:** Trung bình F1 có tính trọng số theo tần suất xuất hiện của thiết bị.
+5. **Macro Precision & Macro Recall:** Đánh giá độ chuẩn xác và độ bao phủ của mô hình.
 
 ### Bước 2.4: Trực quan hóa Ma trận nhầm lẫn (Confusion Matrix Heatmap)
 - Vẽ Heatmap ma trận nhầm lẫn chuẩn hóa (Normalized Confusion Matrix) cho mô hình tốt nhất.
@@ -84,8 +86,8 @@ Vì dữ liệu các thiết bị trong thực tế có sự chênh lệch số 
 
 | Thành phần | Đường dẫn lưu trữ dự kiến | Mô tả |
 | :--- | :--- | :--- |
-| **Script thực thi** | `evaluate_all.py` | Script huấn luyện toàn bộ 5 mô hình và in báo cáo |
-| **Mô hình tốt nhất** | `models/best_model.joblib` | Model được lưu để sẵn sàng inference trong tương lai |
-| **Bảng tổng kết số liệu** | `reports/benchmark_results.csv` | Bảng so sánh 5 thuật toán theo 6 chỉ số |
+| **Script thực thi** | `evaluate_all.py` | Script huấn luyện toàn bộ 7 mô hình và in báo cáo |
+| **Mô hình tốt nhất** | `models/best_model.joblib` | Model được lưu để sẵn sàng inference (hiện là Random Forest 324 MB) |
+| **Bảng tổng kết số liệu** | `reports/benchmark_results.csv` | Bảng so sánh 7 mô hình theo chỉ số học thuật và latency |
 | **Biểu đồ trực quan** | `reports/figures/*.png` | Confusion Matrix, Feature Importance, Model Comparison |
 | **Báo cáo Giai đoạn 2** | `GIAI_DOAN_2_KET_QUA_THUC_NGHIEM.md` | Báo cáo chi tiết kèm phân tích chuyên môn cho đề tài |

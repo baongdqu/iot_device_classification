@@ -1,8 +1,8 @@
 Experiment,Accuracy (%),Balanced Acc (%),Macro Precision (%),Macro Recall (%),Macro F1 (%),Weighted F1 (%),Train Time (s)
-Decision Tree (Default),97.53,86.56,76.72,74.2,72.48,97.65,0.93
-Decision Tree (Balanced),96.43,87.09,72.54,74.65,72.93,96.88,0.62
-Random Forest (Default),97.87,87.4,81.67,74.91,75.77,97.89,1.64
-Random Forest (Balanced),97.41,86.31,75.65,73.98,73.26,97.57,1.9
-XGBoost (Default),97.78,89.17,77.87,76.43,76.49,97.81,9.75
-XGBoost (Balanced sample_weight),97.34,88.87,73.15,76.17,72.69,97.54,12.39
-Random Forest — Category (8 classes),98.05,90.8,93.28,90.8,91.32,98.07,7.45
+Decision Tree (Default),96.63,84.71,59.22,56.47,56.92,96.93,5.83
+Decision Tree (Balanced),94.68,87.4,53.41,58.27,52.69,95.79,7.61
+Random Forest (Default),97.36,87.58,63.2,58.38,59.59,97.6,151.54
+Random Forest (Balanced),96.52,88.17,56.67,58.78,55.79,97.05,233.9
+XGBoost (Default),97.03,87.34,61.41,58.23,59.11,97.34,255.11
+XGBoost (Balanced sample_weight),95.98,89.03,55.9,59.36,55.17,96.72,223.53
+Random Forest — Category (9 classes),97.76,95.81,94.78,95.81,94.71,97.8,163.32

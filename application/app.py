@@ -46,33 +46,40 @@ else:
     edge_scaled_cols = scaled_cols
 
 # Tải sẵn các mô hình
+edge_size_kb = edge_metadata.get("file_size_kb", 0.0)
+edge_test_acc = edge_metadata.get("test_accuracy", 0.0)
+edge_test_f1 = edge_metadata.get("test_macro_f1", 0.0)
 models = {
     "edge_top8": {
-        "name": "Decision Tree Top 8 (Edge candidate - 278.1 KiB, Test 96.03% Acc / 69.55% Macro F1; latency not rebenchmarked)",
+        "name": (
+            f"Decision Tree Top 8 (Edge candidate - {edge_size_kb:.1f} KiB, "
+            f"Test {edge_test_acc:.2f}% Acc / {edge_test_f1:.2f}% Macro F1 / "
+            "27 labels; latency not rebenchmarked)"
+        ),
         "type": "edge",
         "model": joblib.load(os.path.join(MODELS_DIR, "edge_decision_tree_top8.joblib")),
         "latency_us": None,
         "features": edge_scaled_cols
     },
     "decision_tree": {
-        "name": "Decision Tree Full 15 (Standard Edge - 294 KB)",
+        "name": "Decision Tree Full 15 (Standard Edge - 1.0 MB, Test 96.63% Acc / 56.92% Macro F1; CPU host 0.49 µs)",
         "type": "edge",
         "model": joblib.load(os.path.join(MODELS_DIR, "decision_tree.joblib")),
-        "latency_us": 0.12,
+        "latency_us": 0.49,
         "features": scaled_cols
     },
     "random_forest": {
-        "name": "Random Forest (Server Ensemble - 97.87% Acc)",
+        "name": "Random Forest (Server Ensemble - 324 MB, Test 97.36% Acc / 59.59% Macro F1; CPU host 43.04 µs)",
         "type": "server",
         "model": joblib.load(os.path.join(MODELS_DIR, "random_forest.joblib")),
-        "latency_us": 5.54,
+        "latency_us": 43.04,
         "features": scaled_cols
     },
     "xgboost": {
-        "name": "XGBoost (Server Mode)",
+        "name": "XGBoost (Server Mode - 7.4 MB, Test 97.06% Acc / 59.14% Macro F1; CPU host 99.04 µs)",
         "type": "server",
         "model": joblib.load(os.path.join(MODELS_DIR, "xgboost.joblib")),
-        "latency_us": 5.76,
+        "latency_us": 99.04,
         "features": scaled_cols
     }
 }
