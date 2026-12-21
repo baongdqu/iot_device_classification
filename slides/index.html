@@ -529,7 +529,8 @@
           <span>MSSV: 24520613 · Thành viên</span>
         </div>
       </div>
-      <div style="margin-top:10px;font-size:14px;color:var(--ink-muted);">Học kỳ 1, Năm học 2026–2027 · github.com/baongdqu/iot_device_classification</div>
+      <div style="margin-top:10px;font-size:14px;color:var(--ink-soft);"><strong>GVHD:</strong> TS. Huỳnh Văn Đặng · ThS. Nguyễn Khánh Thuật</div>
+      <div style="margin-top:4px;font-size:13.5px;color:var(--ink-muted);">Học kỳ 1, Năm học 2026–2027 · github.com/baongdqu/iot_device_classification</div>
     </div>
   </section>
 
@@ -581,22 +582,23 @@
       <div class="grid-2">
         <div class="card">
           <h3>Phân chia theo Thời gian (Time-based)</h3>
-          <table class="folio">
-            <thead><tr><th>Tập</th><th>Ngày đo</th><th class="num">Số mẫu</th><th class="num">Tỷ lệ</th></tr></thead>
+          <table class="folio" style="font-size:13.5px;">
+            <thead><tr><th>Tập</th><th>Ngày đo</th><th class="num">Số mẫu</th><th class="num" style="white-space:nowrap;">Tỷ lệ ngày</th></tr></thead>
             <tbody>
-              <tr><td>Train (Quá khứ)</td><td>16-09-23 → 16-10-06</td><td class="num">868,751</td><td class="num">70%</td></tr>
-              <tr><td>Validation (Chọn cấu hình)</td><td>16-10-07 → 16-10-09</td><td class="num">165,478</td><td class="num">15%</td></tr>
-              <tr class="highlight"><td>Test (Tương lai)</td><td>16-10-10 → 16-10-12</td><td class="num">138,942</td><td class="num">15%</td></tr>
+              <tr><td style="white-space:nowrap;">Train (Quá khứ)</td><td style="white-space:nowrap;">16-09-23 → 16-10-06</td><td class="num">868,751</td><td class="num">70%</td></tr>
+              <tr><td style="white-space:nowrap;">Validation (Chọn cấu hình)</td><td style="white-space:nowrap;">16-10-07 → 16-10-09</td><td class="num">165,478</td><td class="num">15%</td></tr>
+              <tr class="highlight"><td style="white-space:nowrap;">Test (Tương lai)</td><td style="white-space:nowrap;">16-10-10 → 16-10-12</td><td class="num">138,942</td><td class="num">15%</td></tr>
             </tbody>
           </table>
           <p style="margin-top:8px;font-size:14px;">Scaler fit trên 17 ngày Train+Val (1,034,229 mẫu) rồi transform Test; Test 3 ngày cuối không tham gia fit/tuning.</p>
+          <p style="margin-top:5px;font-size:13.5px;color:var(--ink-soft);">Tỷ lệ <strong>70% / 15% / 15%</strong> là theo số ngày (14/3/3 trên 20 ngày); tỷ lệ mẫu thực tế: <strong>74.0% / 14.1% / 11.8%</strong>.</p>
         </div>
         <div class="card">
           <h3>Đặc điểm Thực tế của Dữ liệu</h3>
           <ul class="clean">
             <li><strong>Mất cân bằng cực đoan:</strong> Dropcam và Smart Things mỗi lớp ~16% mẫu Test; nhiều thiết bị chỉ có vài chục mẫu Train+Val.</li>
-            <li><strong>Temporal Shift tự nhiên:</strong> 9/27 thiết bị vắng mặt ở 3 ngày Test, gồm <em>Withings Smart Baby Monitor</em> (~12% Train+Val), <em>TP-Link Day Night Cloud camera, iHome</em>…</li>
-            <li><strong>18/27 nhãn có mặt ở Test:</strong> RF đạt Macro F1 59.59% / 27 nhãn và <strong>89.39% / 18 nhãn có mặt</strong>.</li>
+            <li><strong>Độ phủ nhãn giảm dần:</strong> Train 14 ngày đủ 27/27 lớp; Validation 3 ngày chỉ còn <strong>22/27 lớp</strong>, vắng 5: <em>Blipcare Blood Pressure meter, IPhone, MacBook/Iphone, PIX-STAR Photo-frame, TP-Link Day Night Cloud camera</em>.</li>
+            <li><strong>Test chỉ còn 18/27 lớp</strong> (9 thiết bị vắng, gồm <em>Withings Smart Baby Monitor</em> ~12% Train+Val, <em>TP-Link Smart plug, iHome</em>…). RF đạt Macro F1 <strong>59.59% / 27 nhãn</strong> và <strong>89.39% / 18 nhãn có mặt</strong>.</li>
           </ul>
         </div>
       </div>
@@ -824,27 +826,22 @@
     <h2 class="slide-title">9. Demo: IoT Sentinel Guard Dashboard</h2>
     <p class="slide-kicker">Ứng dụng Web Flask + Chart.js phục vụ kiểm kê thiết bị &amp; cảnh báo trực quan</p>
     <div class="content">
-      <div class="grid-2">
-        <div class="card">
-          <h3>Các Tính năng Chính</h3>
-          <ul class="clean">
-            <li><strong>Chọn mô hình:</strong> <span class="mono">edge_top8</span>, <span class="mono">decision_tree</span>, <span class="mono">random_forest</span>, <span class="mono">xgboost</span>.</li>
-            <li><strong>Phân loại mô phỏng:</strong> Lấy mẫu cửa sổ 10 giây từ `test.csv`, gán Category &amp; hiển thị confidence.</li>
-            <li><strong>Cảnh báo confidence thấp:</strong> Thanh trượt chỉnh ngưỡng 40%–90%; chưa phải đánh giá phát hiện thiết bị lạ ngoài tập nhãn.</li>
-            <li><strong>Stream mô phỏng:</strong> Quét mẫu test mỗi 2.5 giây với biểu đồ Doughnut &amp; Bar Chart; không đọc live traffic.</li>
+      <div class="grid-2" style="grid-template-columns:1.22fr 0.78fr;gap:16px;align-items:stretch;">
+        <figure class="plate" style="margin:0;padding:8px;display:flex;flex-direction:column;justify-content:center;">
+          <img src="assets/iot_sentinel_dashboard.png" alt="Ảnh chụp dashboard IoT Sentinel Guard: chọn mô hình Edge Top 8, quét 40 mẫu Test, biểu đồ Doughnut Category và Bar Chart băng thông, tốc độ gói tin" style="max-height:368px;max-width:100%;width:auto;height:auto;filter:none;mix-blend-mode:normal;display:block;margin:0 auto;border-radius:2px;">
+          <figcaption style="text-align:left;margin-top:6px;line-height:1.32;">Ảnh chụp thật từ <span class="mono">app.py</span> (chế độ <span class="mono">edge_top8</span>, 40 mẫu Test): dữ liệu và thời gian đo chỉ là một phiên mô phỏng, <strong>không phải benchmark phần cứng</strong>.</figcaption>
+        </figure>
+        <div class="card" style="padding:11px 14px;">
+          <h3>Tính năng chính &amp; giới hạn</h3>
+          <ul class="clean" style="margin-bottom:0;">
+            <li style="font-size:14.2px;line-height:1.38;margin-bottom:5px;"><strong>4 mô hình:</strong> <span class="mono">edge_top8</span>, <span class="mono">decision_tree</span>, <span class="mono">random_forest</span>, <span class="mono">xgboost</span>.</li>
+            <li style="font-size:14.2px;line-height:1.38;margin-bottom:5px;"><strong>Phân loại mô phỏng:</strong> lấy mẫu cửa sổ 10 giây từ <span class="mono">test.csv</span>, gán Category &amp; confidence; quét lại mỗi 2.5 giây với Doughnut &amp; Bar Chart — <em>không đọc live traffic</em>.</li>
+            <li style="font-size:14.2px;line-height:1.38;margin-bottom:5px;"><strong>Cảnh báo confidence thấp:</strong> thanh trượt ngưỡng 40%–90% (mặc định 60%); chỉ trên lớp đã biết, <em>chưa phải open-set</em>.</li>
+            <li style="font-size:14.2px;line-height:1.38;margin-bottom:5px;"><strong>Mô hình Edge Top 8:</strong> 588.5 KiB · Test 95.56% Acc / 51.96% Macro F1 (27) / 77.93% (18); latency artifact chưa đo lại.</li>
+            <li style="font-size:14.2px;line-height:1.38;margin-bottom:5px;"><strong>Latency trong ảnh:</strong> chỉ là số đo một lần chạy mô phỏng trên máy demo, không phải benchmark CPU/router.</li>
+            <li style="font-size:14.2px;line-height:1.38;margin-bottom:0;"><strong>Chạy nhanh:</strong> <span class="mono">cd application</span> → <span class="mono">python app.py</span> → <span class="mono">http://127.0.0.1:5000</span>.</li>
           </ul>
         </div>
-        <div class="card">
-          <h3>Phạm vi và giới hạn</h3>
-          <ul class="clean">
-            <li>Latency hiển thị trong phiên mô phỏng không phải benchmark phần cứng.</li>
-            <li><strong>Mô hình Edge:</strong> Dashboard dùng artifact Top 8 hiện tại (588.5 KiB, test 95.56% Accuracy / 51.96% Macro F1 27 nhãn / 77.93% 18 nhãn có mặt); lựa chọn cuối cùng dựa trên đánh đổi tài nguyên – độ chính xác.</li>
-            <li>Chưa đánh giá calibration confidence hoặc open-set trên thiết bị chưa biết.</li>
-          </ul>
-        </div>
-      </div>
-      <div class="callout green" style="text-align:center;">
-        Khởi chạy nhanh: <span class="mono">cd application</span> → <span class="mono">python app.py</span> → truy cập <span class="mono">http://127.0.0.1:5000</span>
       </div>
     </div>
     <div class="running-foot"><span>Mã nguồn: application/app.py · templates/index.html · static/js/app.js</span><span>Trang 10 / 12</span></div>
@@ -885,13 +882,16 @@
   <section class="slide" data-title="Kết luận & Hỏi đáp">
     <div class="ribbon">XII</div>
     <div class="running-head"><span>Kết luận &amp; Tri ân</span><span>NT120.R12 — Nhóm 22</span></div>
-    <div class="content" style="align-items:center;text-align:center;">
+    <div class="content" style="align-items:center;text-align:center;gap:8px;">
       <h2 class="slide-title" style="font-size:38px;">Kết luận &amp; Đóng góp Thành viên</h2>
-      <div class="ornament">✦ ❧ ✦</div>
-      <div class="grid-3" style="width:100%;margin:4px 0 8px;">
+      <div class="ornament" style="margin:2px 0;">✦ ❧ ✦</div>
+      <div class="grid-3" style="width:100%;margin:2px 0 4px;">
         <div class="stat-box green"><div class="stat-val">97.36%</div><div class="stat-lbl">Accuracy Server (RF Full 15)</div></div>
         <div class="stat-box brass"><div class="stat-val">588.5 KiB</div><div class="stat-lbl">Artifact Edge hiện tại: Top 8</div></div>
         <div class="stat-box"><div class="stat-val">94.71%</div><div class="stat-lbl">Macro F1 cấp 9 Category</div></div>
+      </div>
+      <div class="callout green" style="width:100%;text-align:left;font-style:normal;font-size:14px;line-height:1.38;padding:8px 14px;">
+        <strong>Đóng góp chính:</strong> ① Xây dựng pipeline Time-based 20 ngày (14/3/3) và benchmark 7 mô hình trên dữ liệu UNSW thực tế; ② Tuning – pruning, đóng gói Decision Tree Top 8 (<strong>588.5 KiB</strong>) làm ứng viên Edge; ③ Phân tích 27/18 nhãn, mất cân bằng &amp; 9 Category, xây dựng dashboard Flask mô phỏng kiểm kê thiết bị.
       </div>
       <div class="card" style="width:100%;text-align:left;">
         <table class="folio">
@@ -902,8 +902,9 @@
           </tbody>
         </table>
       </div>
-      <p style="font-family:'Playfair Display',serif;font-size:24px;font-style:italic;color:var(--crimson);margin-top:10px;">Xin trân trọng cảm ơn Quý Thầy Cô đã lắng nghe!<br>Hỏi &amp; Đáp</p>
-      <p style="font-size:14px;color:var(--ink-muted);">Mã nguồn &amp; Notebook: <span class="mono">github.com/baongdqu/iot_device_classification</span></p>
+      <p style="font-family:'Playfair Display',serif;font-size:24px;font-style:italic;color:var(--crimson);margin-top:2px;">Xin trân trọng cảm ơn Quý Thầy Cô đã lắng nghe!<br>Hỏi &amp; Đáp</p>
+      <p style="font-size:14px;color:var(--ink-muted);margin:0;">Mã nguồn &amp; Notebook: <span class="mono">github.com/baongdqu/iot_device_classification</span></p>
+      <p style="font-size:11.5px;line-height:1.32;color:var(--ink-muted);margin:0;max-width:1060px;">Tham khảo: [1] A. Sivanathan et al., IEEE TMC 18(8), 2019 (UNSW dataset) · [2] M. Miettinen et al., IEEE ICDCS, 2017 (IoT Sentinel) · [3] Y. Meidan et al., arXiv:1709.04647, 2017 · [4] F. Pedregosa et al., JMLR 2011 (scikit-learn) · [5] T. Chen &amp; C. Guestrin, ACM SIGKDD, 2016 (XGBoost).</p>
     </div>
   </section>
 
